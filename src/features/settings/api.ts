@@ -10,6 +10,8 @@ export interface TenantPatch {
   channels_exclusive?: boolean;
   disabled_channels?: number[];
   public_booking_enabled?: boolean;
+  guide_sees_rider?: boolean;
+  guide_sees_location?: boolean;
 }
 
 export async function updateTenant(id: string, patch: TenantPatch): Promise<Tenant> {

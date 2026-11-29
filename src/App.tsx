@@ -46,6 +46,7 @@ const GuidesPage = lazy(() => import("./features/guides/GuidesPage"));
 const SettingsPage = lazy(() => import("./features/settings/SettingsPage"));
 const ProfilePage = lazy(() => import("./features/settings/ProfilePage"));
 const BookingPage = lazy(() => import("./features/booking/BookingPage"));
+const TrackingPage = lazy(() => import("./features/tracking/TrackingPage"));
 const PrivacyPolicy = lazy(() => import("./features/landing/privacy"));
 const TermsAndConditions = lazy(() => import("./features/landing/terms"));
 const CookiePolicy = lazy(() => import("./features/landing/cookies"));
@@ -98,6 +99,8 @@ function AppRoutes() {
         {/* Public booking form for guides */}
         <Route path="/book/:slug" element={<BookingPage />} />
         <Route path="/OrdineGuida" element={<BookingPage legacy />} />
+        {/* The guide follows one order from its private link */}
+        <Route path="/track/:token" element={<TrackingPage />} />
 
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsAndConditions />} />

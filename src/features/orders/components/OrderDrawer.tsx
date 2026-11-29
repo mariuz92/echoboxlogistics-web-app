@@ -40,6 +40,7 @@ import {
 } from "../../../types/domain";
 import { useGuides, useMembers, useOrderEvents, useOrderMutations } from "../hooks";
 import { ChannelPicker } from "./ChannelPicker";
+import { GuideLink } from "../../tracking/GuideLink";
 import type { NewOrderInput, OrderPatch } from "../api";
 import { t } from "../../../i18n";
 
@@ -490,6 +491,9 @@ function OrderDetails({
           { key: "notes", label: t("Note"), span: 2, children: order.notes || "—" },
         ]}
       />
+
+      <Divider titlePlacement="start">{t("Link per la guida")}</Divider>
+      <GuideLink order={order} />
 
       <Divider titlePlacement="start">{t("Cronologia")}</Divider>
       <EventTimeline orderId={order.id} />

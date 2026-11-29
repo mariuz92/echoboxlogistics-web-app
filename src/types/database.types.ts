@@ -236,6 +236,7 @@ export type Database = {
           source: Database["public"]["Enums"]["order_source"]
           status: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          tracking_token: string
           updated_at: string
         }
         Insert: {
@@ -264,6 +265,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["order_source"]
           status?: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          tracking_token?: string
           updated_at?: string
         }
         Update: {
@@ -292,6 +294,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["order_source"]
           status?: Database["public"]["Enums"]["order_status"]
           tenant_id?: string
+          tracking_token?: string
           updated_at?: string
         }
         Relationships: [
@@ -625,6 +628,8 @@ export type Database = {
           description: string | null
           disabled_channels: number[]
           domain: string | null
+          guide_sees_location: boolean
+          guide_sees_rider: boolean
           id: string
           is_active: boolean
           name: string
@@ -642,6 +647,8 @@ export type Database = {
           description?: string | null
           disabled_channels?: number[]
           domain?: string | null
+          guide_sees_location?: boolean
+          guide_sees_rider?: boolean
           id?: string
           is_active?: boolean
           name: string
@@ -659,6 +666,8 @@ export type Database = {
           description?: string | null
           disabled_channels?: number[]
           domain?: string | null
+          guide_sees_location?: boolean
+          guide_sees_rider?: boolean
           id?: string
           is_active?: boolean
           name?: string
@@ -735,6 +744,10 @@ export type Database = {
       admin_publish_shifts: {
         Args: { p_from: string; p_rider_id?: string; p_to: string }
         Returns: number
+      }
+      admin_regenerate_tracking_token: {
+        Args: { p_order_id: string }
+        Returns: string
       }
       admin_save_need: {
         Args: {
@@ -909,6 +922,7 @@ export type Database = {
       }
       get_dashboard_insights: { Args: { p_month?: string }; Returns: Json }
       get_dashboard_stats: { Args: { p_month?: string }; Returns: Json }
+      get_order_tracking: { Args: { p_token: string }; Returns: Json }
       get_public_plans: { Args: never; Returns: Json }
       get_public_tenant: {
         Args: { p_slug: string }
@@ -1008,6 +1022,10 @@ export type Database = {
           p_source: string
         }
         Returns: string
+      }
+      report_rider_location: {
+        Args: { p_accuracy?: number; p_lat: number; p_lng: number }
+        Returns: boolean
       }
       request_plan_change: {
         Args: { p_interval?: string; p_note?: string; p_plan_code: string }

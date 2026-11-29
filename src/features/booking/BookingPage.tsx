@@ -28,6 +28,9 @@ import { Brand } from "../../layout/Brand";
 import { LanguageSwitch } from "../../i18n/LanguageSwitch";
 import { AddressInput } from "../../shared/components/AddressInput";
 import { usePageTitle } from "../../shared/hooks/usePageTitle";
+import { SavedOrders } from "../tracking/SavedOrders";
+import { rememberOrder } from "../tracking/savedOrders";
+import { TrackingView } from "../tracking/TrackingView";
 import { createPublicBooking, getPublicTenant } from "./api";
 import { t } from "../../i18n";
 
@@ -72,6 +75,8 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
   const [form] = Form.useForm<BookingValues>();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  /** The private link of the order just booked: the guide follows it from here. */
+  const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { data: tenant, isLoading } = useQuery({
@@ -130,25 +135,35 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
   }
 
   if (done) {
+    const trackUrl = token ? `${window.location.origin}/track/${token}` : null;
     return shell(
-      <Card>
-        <Result
-          icon={<CheckCircleFilled style={{ color: "#16a34a" }} />}
-          title={t("Richiesta inviata!")}
-          subTitle={t("{company} ha ricevuto la tua richiesta e ti contatterà a breve per confermare i dettagli.", { company: tenant.name })}
-          extra={
-            <Button
-              type="primary"
-              onClick={() => {
-                form.resetFields();
-                setDone(false);
-              }}
-            >
-              {t("Nuova richiesta")}
-            </Button>
-          }
-        />
-      </Card>,
+      <Flex vertical gap={16}>
+        <Card>
+          <Result
+            icon={<CheckCircleFilled style={{ color: "#16a34a" }} />}
+            title={t("Richiesta inviata!")}
+            subTitle={t("{company} ha ricevuto la tua richiesta e ti contatterà a breve per confermare i dettagli.", { company: tenant.name })}
+            extra={
+              <Button
+                type="primary"
+                onClick={() => {
+                  form.resetFields();
+                  setDone(false);
+                  setToken(null);
+                }}
+              >
+                {t("Nuova richiesta")}
+              </Button>
+            }
+          />
+          {trackUrl && (
+            <Typography.Paragraph copyable={{ text: trackUrl }} type="secondary" style={{ textAlign: "center", marginBottom: 0 }}>
+              {t("Conserva il link per seguire l’ordine in ogni momento.")}
+            </Typography.Paragraph>
+          )}
+        </Card>
+        {token && <TrackingView token={token} embedded />}
+      </Flex>,
     );
   }
 
@@ -161,7 +176,7 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
     setSubmitting(true);
     setError(null);
     try {
-      await createPublicBooking({
+      const orderToken = await createPublicBooking({
         slug: slug!,
         guideName: values.guideName.trim(),
         guidePhone: `${values.prefix} ${values.phone.trim()}`,
@@ -173,6 +188,8 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
         pickupAddress: values.pickupAddress?.trim() || null,
         notes: values.notes?.trim() || null,
       });
+      rememberOrder(slug!, orderToken);
+      setToken(orderToken);
       setDone(true);
     } catch (e) {
       setError(getErrorMessage(e, t("Non è stato possibile inviare la richiesta. Riprova.")));
@@ -182,6 +199,8 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
   };
 
   return shell(
+    <>
+    <SavedOrders slug={slug} />
     <Card styles={{ body: { padding: 28 } }}>
       <Flex align="center" gap={14} style={{ marginBottom: 20 }}>
         <Flex
@@ -359,7 +378,8 @@ export function BookingPage({ legacy = false }: { legacy?: boolean }) {
           {t("Invia richiesta")}
         </Button>
       </Form>
-    </Card>,
+    </Card>
+    </>,
   );
 }
 

@@ -451,6 +451,15 @@ To check: sign in as an admin, open **Turni**, plan a shift for a rider (it is a
 real phone, once the mobile app handles it) see the notification. Without the mobile screens the notification still arrives and opens the app.
 Rider messages are listed in `private.push_deliveries` (state `sent`). See [SHIFTS.md](SHIFTS.md).
 
+### 6d. Guide tracking
+
+Apply `20261203000000_order_tracking.sql` with the other migrations (section 3) and rebuild the web app container (section 4 command, with every
+Compose file). Nothing else: no Edge Function, secret or timer. The new image also sends `Permissions-Policy: geolocation=(self)` so riders' phones may
+share their position from the web app; if your host reverse proxy adds its own `Permissions-Policy` header, it must not forbid geolocation.
+To check: make a booking on `/book/<company>` (the page shows the order), open the order as an admin, copy **Link per la guida**, assign a rider,
+reload the guide's page (rider, **Chiama**, **Scrivi su WhatsApp**), then as that rider turn on **Condividi la mia posizione con la guida**, start the delivery
+and reload the guide's page (the map). See [GUIDE_TRACKING.md](GUIDE_TRACKING.md) (also: update the privacy policy before using the position).
+
 ### 7. Backups and retention
 
 A self-hosted stack has no managed backups. The public `/delete-account` page promises that deleted data leaves the backups within 30 days, so the backups must not be kept longer than that.
