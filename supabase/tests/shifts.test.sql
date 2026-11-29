@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(79);
+select plan(81);
 
 insert into auth.users (id, email, email_confirmed_at, encrypted_password, raw_user_meta_data) values
   ('bbbb1111-0000-4000-8000-000000000001', 'admin-shifts@example.test', now(), 'x', '{}'),
@@ -108,6 +108,17 @@ select throws_ok($$select public.admin_save_shift('bbbb1111-0000-4000-8000-00000
   'a disabled rider cannot be scheduled');
 select throws_ok($$select public.admin_save_shift('bbbb1111-0000-4000-8000-000000000006', now() + interval '10 days', now() + interval '10 days 2 hours')$$, 'P0001', 'rider_not_found',
   'nor a rider of another company');
+
+-- Drafts are hidden from riders until the admin publishes -------------------------------------------------
+set local request.jwt.claim.sub = 'bbbb1111-0000-4000-8000-000000000002';
+set local request.jwt.claims = '{"sub":"bbbb1111-0000-4000-8000-000000000002","aal":"aal1"}';
+set local role authenticated;
+select is((select count(*) from public.rider_shifts)::integer, 0, 'a rider does not see shifts that are still drafts');
+reset role;
+set local request.jwt.claim.sub = 'bbbb1111-0000-4000-8000-000000000001';
+set local request.jwt.claims = '{"sub":"bbbb1111-0000-4000-8000-000000000001","aal":"aal1"}';
+select public.admin_publish_shifts((select day from d) - 1, (select day from d) + 30);
+select is((select count(*) from public.rider_shifts where published_at is null)::integer, 0, 'the admin publishes the week: nothing is left as a draft');
 
 -- Riders cannot manage shifts ---------------------------------------------------------------------------
 set local request.jwt.claim.sub = 'bbbb1111-0000-4000-8000-000000000002';

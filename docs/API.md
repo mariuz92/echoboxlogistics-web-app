@@ -118,8 +118,9 @@ curl -s "$BASE/rest/v1/rpc/admin_save_shift" -H "apikey: $ANON" -H "Authorizatio
 | `admin_save_shift` | `{p_rider_id, p_start_at, p_end_at, p_note?, p_shift_id?}` | shift id |
 | `admin_delete_shift` | `{p_shift_id}` | – |
 | `admin_create_shifts` | `{p_shifts: [{rider_id, start_at, end_at, note?}]}` (all or none) | number created |
-| `admin_cover_from_availability` | `{p_from, p_to, p_rider_id?}` | number created |
-| `get_rider_hours` | `{p_from, p_to}` (dates) | `[{rider_id, name, paid_minutes, planned_minutes, shifts, adjusted, items:[{shift_id, day, start_at, end_at, planned_start_at, planned_end_at, note}]}]` |
+| `admin_cover_from_availability` | `{p_from, p_to, p_rider_id?}` | number created (drafts) |
+| `admin_publish_shifts` | `{p_from, p_to, p_rider_id?}` | number published; riders see only published shifts and are notified |
+| `get_rider_hours` | `{p_from, p_to}` (dates) | `[{rider_id, name, paid_minutes, planned_minutes, shifts, adjusted, items:[{shift_id, day, start_at, end_at, planned_start_at, planned_end_at, note, published}]}]` |
 | `admin_save_need` / `admin_delete_need` / `admin_copy_needs` | see SHIFTS.md | uuid / – / number copied |
 
 ### Public booking (no login)

@@ -4,10 +4,23 @@
  * src/i18n/i18n.test.ts checks that every text in the code is covered here.
  */
 export const EN: Record<string, string> = {
+  "Bozza: il rider non la vede ancora": "Draft: the rider cannot see it yet",
+  "Pubblicare i turni della settimana?": "Publish the shifts of the week?",
+  "I rider vedranno i turni e riceveranno una notifica.": "Riders will see the shifts and get a notification.",
+  "Pubblica": "Publish",
+  "Pubblica ({n})": "Publish ({n})",
+  "Bozza (il rider non la vede)": "Draft (the rider cannot see it)",
+  "Bozza": "Draft",
+  "Anteprima: i turni non sono creati finché non confermi. Restano in bozza fino alla pubblicazione.": "Preview: shifts are not created until you confirm. They stay drafts until you publish them.",
+  "Pubblicare i turni del giorno?": "Publish the shifts of the day?",
+  "Pubblica il giorno ({n})": "Publish the day ({n})",
+  "Pubblica il giorno": "Publish the day",
+  "ha pubblicato il turno {range}": "published the shift {range}",
+  "Pubblica i turni di questo giorno": "Publish the shifts of this day",
+  "Nessun turno da pubblicare.": "No shifts to publish.",
   "Riempi in automatico": "Auto-fill",
   "mancano {hours}": "{hours} missing",
   "Giornata": "Day",
-  "Anteprima: i turni non sono creati finché non confermi.": "Preview: shifts are not created until you confirm.",
   "Questo giorno": "This day",
   "Tutta la settimana": "Whole week",
   "Turno minimo": "Minimum shift",
@@ -897,11 +910,12 @@ export const EN: Record<string, string> = {
 
 /** Count-dependent texts: Italian singular -> [English singular, English plural]. */
 export const EN_PLURAL: Record<string, [string, string]> = {
+  "{n} turno creato in bozza: pubblicalo quando è pronto.": ["{n} shift created as a draft: publish it when it is ready.", "{n} shifts created as drafts: publish them when they are ready."],
+  "{n} turno pubblicato.": ["{n} shift published.", "{n} shifts published."],
+  "{n} turno aggiunto dalla disponibilità, in bozza.": ["{n} shift added from the availability, as a draft.", "{n} shifts added from the availability, as drafts."],
   "Crea {n} turno": ["Create {n} shift", "Create {n} shifts"],
   "manca {n} rider": ["{n} rider missing", "{n} riders missing"],
-  "{n} turno creato.": ["{n} shift created.", "{n} shifts created."],
   "{n} rider": ["{n} rider", "{n} riders"],
-  "{n} turno aggiunto dalla disponibilità.": ["{n} shift added from the availability.", "{n} shifts added from the availability."],
   "{n} mese gratis": ["{n} month free", "{n} months free"],
   "{n} canale occupato in questi orari": ["{n} occupied channel at these times", "{n} occupied channels at these times"],
   "{n} ritiro da pianificare o in ritardo": ["{n} pickup to plan or overdue", "{n} pickups to plan or overdue"],

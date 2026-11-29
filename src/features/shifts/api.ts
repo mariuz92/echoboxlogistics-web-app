@@ -18,6 +18,8 @@ export interface HoursItem {
   planned_start_at: string;
   planned_end_at: string;
   note: string;
+  /** False while the shift is a draft that the rider cannot see yet. */
+  published: boolean;
 }
 
 /** The hours of one rider in a period: what is paid and what was planned first. */
@@ -201,6 +203,20 @@ export interface NewShift {
 export async function createShifts(shifts: NewShift[]): Promise<number> {
   const { data, error } = await supabase.rpc("admin_create_shifts", {
     p_shifts: shifts.map((s) => ({ rider_id: s.riderId, start_at: s.startAt, end_at: s.endAt, note: s.note ?? "" })),
+  });
+  if (error) throw error;
+  return data ?? 0;
+}
+
+/**
+ * Publishes the draft shifts of the days [from, to] (all riders, or one): from then on the riders see them and are
+ * notified. Returns how many were published.
+ */
+export async function publishShifts(from: string, to: string, riderId?: string): Promise<number> {
+  const { data, error } = await supabase.rpc("admin_publish_shifts", {
+    p_from: from,
+    p_to: to,
+    ...(riderId ? { p_rider_id: riderId } : {}),
   });
   if (error) throw error;
   return data ?? 0;

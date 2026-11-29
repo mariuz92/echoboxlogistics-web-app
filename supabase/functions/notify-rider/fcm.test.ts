@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
-import { FcmSender, type PushMessage, readFcmCredentials } from "./fcm.ts";
+import { describe, FcmSender, type PushMessage, readFcmCredentials } from "./fcm.ts";
 
 const message: PushMessage = {
   order_id: "pilot-order",
@@ -90,4 +90,21 @@ Deno.test("sends a non-sensitive reminder and handles retry and device invalidat
   } finally {
     globalThis.fetch = original;
   }
+});
+
+Deno.test("shift notifications are generic and carry only their type", () => {
+  const update = describe({ order_id: null, leg: null, kind: "shift_update" });
+  assert.equal(update.notification.title, "Turni aggiornati");
+  assert.deepEqual(update.data, { type: "shift_update" });
+  const reminder = describe({ order_id: null, leg: null, kind: "shift_reminder" });
+  assert.equal(reminder.notification.title, "Promemoria turni");
+  assert.deepEqual(reminder.data, { type: "shift_reminder" });
+  // nothing that could identify a time, place or person on a lock screen
+  for (const text of [update.notification.body, reminder.notification.body]) assert.ok(!/\d{1,2}[:.]\d{2}/.test(text));
+});
+
+Deno.test("order notifications keep their text and data", () => {
+  const sent = describe({ order_id: "o1", leg: "delivery", kind: "assignment" });
+  assert.equal(sent.notification.title, "Nuova consegna");
+  assert.deepEqual(sent.data, { order_id: "o1", type: "assignment_delivery" });
 });

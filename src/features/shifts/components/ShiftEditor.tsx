@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Divider, Empty, Flex, Input, List, Modal, Popconfirm, Space, Tag, Typography } from "antd";
-import { DeleteOutlined, HistoryOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, HistoryOutlined, PlusOutlined, SendOutlined } from "@ant-design/icons";
 import { dayjs, fmtDateTime } from "../../../lib/dates";
 import { useReadyUser } from "../../../providers/current-user";
 import { useMembers } from "../../orders/hooks";
@@ -12,6 +12,7 @@ import {
   formatDuration,
   isAdjusted,
   isCovered,
+  isDraft,
   minutesBetween,
   shiftInstants,
   slotMinutes,
@@ -68,7 +69,9 @@ function ShiftHistory({ shiftId, tz }: { shiftId: string; tz: string }) {
                     from: range(e.old_start_at, e.old_end_at),
                     to: range(e.new_start_at, e.new_end_at),
                   })
-                : t("ha eliminato il turno {range}", { range: range(e.old_start_at, e.old_end_at) })}
+                : e.event_type === "published"
+                  ? t("ha pubblicato il turno {range}", { range: range(e.new_start_at, e.new_end_at) })
+                  : t("ha eliminato il turno {range}", { range: range(e.old_start_at, e.old_end_at) })}
           </Typography.Text>
         </List.Item>
       )}
@@ -149,6 +152,7 @@ function ShiftRow({ shift, day, tz, covered }: ShiftRowProps) {
         </Typography.Text>
       )}
       <Flex gap={6} wrap style={{ marginTop: 6 }}>
+        {isDraft(shift) && <Tag>{t("Bozza: il rider non la vede ancora")}</Tag>}
         {isAdjusted(shift) && (
           <Tag color="gold">
             {t("Pianificato {range}", { range: timeRange(shift.planned_start_at, shift.planned_end_at, tz) })}
@@ -165,7 +169,7 @@ function ShiftRow({ shift, day, tz, covered }: ShiftRowProps) {
 /** Plan and change the shifts of one rider on one day, starting from what the rider is available for. */
 export function ShiftEditor({ open, onClose, riderId, riderName, day, availability, shifts }: ShiftEditorProps) {
   const { timezone: tz } = useReadyUser();
-  const { saveShift } = useShiftMutations();
+  const { saveShift, publish } = useShiftMutations();
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("13:00");
   const [note, setNote] = useState("");
@@ -211,7 +215,14 @@ export function ShiftEditor({ open, onClose, riderId, riderName, day, availabili
       <Divider style={{ margin: "16px 0 4px" }} />
       <Flex justify="space-between" align="baseline">
         <Typography.Text type="secondary">{t("Turni")}</Typography.Text>
-        {shifts.length > 0 && <Typography.Text strong>{t("Totale del giorno: {hours}", { hours: formatDuration(total) })}</Typography.Text>}
+        <Space size={12}>
+          {shifts.some(isDraft) && (
+            <Button size="small" icon={<SendOutlined />} loading={publish.isPending} onClick={() => publish.mutate({ from: day, to: day, riderId })}>
+              {t("Pubblica i turni di questo giorno")}
+            </Button>
+          )}
+          {shifts.length > 0 && <Typography.Text strong>{t("Totale del giorno: {hours}", { hours: formatDuration(total) })}</Typography.Text>}
+        </Space>
       </Flex>
       {shifts.length === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("Nessun turno in questo giorno")} />

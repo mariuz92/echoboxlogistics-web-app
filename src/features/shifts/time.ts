@@ -178,3 +178,6 @@ export function windowsProblem(windows: TimeWindow[]): "invalid" | "overlap" | "
   for (let i = 1; i < sorted.length; i++) if (windowsOverlap(sorted[i - 1], sorted[i])) return "overlap";
   return null;
 }
+
+/** A shift the rider cannot see yet (it is published by the admin). */
+export const isDraft = (shift: { published_at: string | null }): boolean => !shift.published_at;

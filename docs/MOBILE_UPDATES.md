@@ -9,13 +9,13 @@ is reading new fields and calling new functions: no new backend per feature. App
 | 1 | Access modes (suspended, read-only, closeout) | `20261127000000_subscription_billing.sql` | small | everyone: unpaid or cancelled companies now end up in these modes |
 | 2 | Subscription screen, notices, plan requests (admins) | same | medium | admins |
 | 3 | Radio channels stay occupied until the pickup | `20261130000000_channel_hold_until_freed.sql` | small | anyone who picks or shows channels |
-| 4 | Rider availability and shifts | `20261201000000_rider_shifts.sql` | medium | riders (admins can use the web) |
+| 4 | Rider availability and shifts (published only) | `20261201000000_rider_shifts.sql`, `20261202000000_shift_publishing_and_push.sql` | medium, later | riders (admins can use the web) |
 | 5 | Delete my account (Play Store) | none yet | small | store listing |
-| 6 | Push for shifts | none | small | riders, after 4 |
+| 6 | Push for shifts (the server already sends them) | `20261202000000_shift_publishing_and_push.sql` | small, later | riders, after 4 |
 | 7 | Decision dashboard | `20261123000000_dashboard_insights.sql` (already applied) | optional | admins, if the app shows a dashboard |
 
 Migrations to apply on the server, in order: `20261127000000`, `20261128000000` (landing prices, nothing for mobile), `20261129000000`
-(invoice drafts, nothing for mobile), `20261130000000`, `20261201000000`. Section 6b and 6c of [DEPLOYMENT.md](DEPLOYMENT.md).
+(invoice drafts, nothing for mobile), `20261130000000`, `20261201000000`, `20261202000000`. Section 6b and 6c of [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 
@@ -67,7 +67,8 @@ The earlier channel settings are unchanged: `tenants.channel_min`, `channel_max`
 
 ## 4. Rider availability and shifts
 
-Details: [SHIFTS.md](SHIFTS.md). Riders get two screens; the admin planning stays on the web for now.
+Details: [SHIFTS.md](SHIFTS.md). Riders get two screens; the admin planning stays on the web for now. **The Flutter work is planned for later**:
+the database and the notifications below already work, so the web app can be used meanwhile.
 
 **Screen "Le mie disponibilità"** (a week at a time, today and up to 90 days ahead; past days are read-only):
 for each day a list of windows (start, end on a 15-minute grid, `24:00` = midnight, up to 6 per day), buttons *Aggiungi fascia*, *Tutto il giorno*,
@@ -89,7 +90,7 @@ final rows = await supabase.from('rider_availability').select()
 ```
 
 **Screen "I miei turni"**: the shifts assigned by the admin, with the hours of the day and of the week, from `rider_shifts`
-(`start_at`, `end_at` are the **current** times; `planned_*` are the first ones, an admin may have added or removed time; `note`). Show an
+(riders only receive **published** shifts: a draft is hidden by the database, nothing to filter in the app; `start_at`, `end_at` are the **current** times; `planned_*` are the first ones, an admin may have added or removed time; `note`). Show an
 "orario modificato" mark when they differ. Subscribe to realtime on `rider_availability` and `rider_shifts` so changes appear at once:
 
 ```dart
@@ -111,11 +112,19 @@ the Play Console "Delete account URL". For the app: a *Profile → Delete my acc
 planned in [TODO.md](TODO.md#9-account-deletion-google-play-gdpr), an Edge Function `delete-account` that re-checks the password). Until
 that exists the operator deletes by hand (runbook in the same TODO section).
 
-## 6. Push notifications for shifts (after 4)
+## 6. Push notifications for shifts
 
-Not built yet ([TODO.md](TODO.md#13-shifts-follow-ups)). Plan: the existing push worker (the `echobox-push.timer` that sends order push)
-also sends "new shift", "shift changed" and "tomorrow you work 09:00–13:00". On the app: nothing new for tokens (same FCM registration);
-handle a notification with `type: shift` by opening *I miei turni*.
+**Server side: done.** Riders already get the notifications (same FCM token registration, same worker, same `notify-rider` function as the order
+notifications). What the app has to do, later:
+
+| `data.type` | Notification | Open |
+|---|---|---|
+| `shift_update` | "Turni aggiornati": shifts were published, changed or removed (one message for a burst of changes) | *I miei turni*, reload the week |
+| `shift_reminder` | "Promemoria turni": at 18:00 (company time) the evening before a working day | *I miei turni* on tomorrow |
+
+The messages carry no times or places (lock screen). Order messages carry `order_id` and a `type` like `assignment_delivery`; shift messages have **no
+`order_id`**: check `type` first. Until the app handles them, the notification still appears and opens the app. They use the existing Android channel
+`order_updates`; a dedicated channel for shifts can be added later ([TODO.md](TODO.md#13-shifts-follow-ups)).
 
 ## 7. Dashboard (only if the app shows one)
 

@@ -5,6 +5,7 @@ import {
   DownloadOutlined,
   LeftOutlined,
   RightOutlined,
+  SendOutlined,
   ThunderboltOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
@@ -29,6 +30,7 @@ import {
   formatHours,
   isAdjusted,
   isCovered,
+  isDraft,
   minutesBetween,
   timeRange,
   uncovered,
@@ -77,7 +79,7 @@ function WeekGrid({ onAutoFill }: { onAutoFill: (day: string) => void }) {
   const { data: availability = [], isLoading: loadingA } = useAvailability(range);
   const { data: shifts = [], isLoading: loadingS } = useShifts(range);
   const { data: needs = [] } = useNeeds(range);
-  const { cover } = useShiftMutations();
+  const { cover, publish } = useShiftMutations();
   const [editing, setEditing] = useState<{ riderId: string; day: string } | null>(null);
 
   const extra = useMemo(() => [...availability.map((a) => a.rider_id), ...shifts.map((s) => s.rider_id)], [availability, shifts]);
@@ -108,6 +110,7 @@ function WeekGrid({ onAutoFill }: { onAutoFill: (day: string) => void }) {
   const dayTotal = (day: string) => riders.reduce((n, r) => n + sum(cellOf(r.id, day).shifts), 0);
   const dayPeople = (day: string) => riders.filter((r) => cellOf(r.id, day).shifts.length > 0).length;
   const weekTotal = riders.reduce((n, r) => n + riderTotal(r.id), 0);
+  const drafts = shifts.filter((s) => isDraft(s) && days.includes(dayKeyOf(s.start_at, tz))).length;
   // minutes still missing against the staffing needs, per day
   const missingBy = useMemo(() => {
     const map = new Map<string, number>();
@@ -151,7 +154,14 @@ function WeekGrid({ onAutoFill }: { onAutoFill: (day: string) => void }) {
               <Tag
                 key={s.id}
                 color={isAdjusted(s) ? "gold" : "blue"}
-                style={{ margin: "0 0 4px", display: "block", textAlign: "center" }}
+                variant={isDraft(s) ? "outlined" : undefined}
+                title={isDraft(s) ? t("Bozza: il rider non la vede ancora") : undefined}
+                style={{
+                  margin: "0 0 4px",
+                  display: "block",
+                  textAlign: "center",
+                  ...(isDraft(s) ? { borderStyle: "dashed", background: "transparent" } : {}),
+                }}
               >
                 {!isCovered(s, cell.availability) && (
                   <Tooltip title={t("Fuori dalla disponibilità indicata")}>
@@ -205,8 +215,20 @@ function WeekGrid({ onAutoFill }: { onAutoFill: (day: string) => void }) {
           disabled={toCover === 0}
           onConfirm={() => cover.mutate({ from: days[0], to: days[6] })}
         >
-          <Button type="primary" icon={<ThunderboltOutlined />} disabled={toCover === 0} loading={cover.isPending}>
+          <Button icon={<ThunderboltOutlined />} disabled={toCover === 0} loading={cover.isPending}>
             {toCover > 0 ? t("Usa la disponibilità ({n})", { n: toCover }) : t("Usa la disponibilità")}
+          </Button>
+        </Popconfirm>
+        <Popconfirm
+          title={t("Pubblicare i turni della settimana?")}
+          description={t("I rider vedranno i turni e riceveranno una notifica.")}
+          okText={t("Pubblica")}
+          cancelText={t("Annulla")}
+          disabled={drafts === 0}
+          onConfirm={() => publish.mutate({ from: days[0], to: days[6] })}
+        >
+          <Button type="primary" icon={<SendOutlined />} disabled={drafts === 0} loading={publish.isPending}>
+            {drafts > 0 ? t("Pubblica ({n})", { n: drafts }) : t("Pubblica")}
           </Button>
         </Popconfirm>
         </Flex>
@@ -215,6 +237,9 @@ function WeekGrid({ onAutoFill }: { onAutoFill: (day: string) => void }) {
       <Flex gap={16} wrap style={{ marginBottom: 12 }} aria-label={t("Legenda")}>
         <Tag color="blue">{t("Turno")}</Tag>
         <Tag color="gold">{t("Turno modificato")}</Tag>
+        <Tag color="blue" variant="outlined" style={{ borderStyle: "dashed", background: "transparent" }}>
+          {t("Bozza (il rider non la vede)")}
+        </Tag>
         <Tag color="green" variant="outlined" style={{ borderStyle: "dashed", background: "transparent" }}>
           {t("Disponibile, non ancora coperto")}
         </Tag>
@@ -398,6 +423,12 @@ function HoursTab() {
                           {` · ${adjustmentMinutes(i) > 0 ? "+" : "−"}${formatDuration(Math.abs(adjustmentMinutes(i)))}`}
                         </Tag>
                       ) : null,
+                  },
+                  {
+                    title: t("Stato"),
+                    key: "state",
+                    width: 90,
+                    render: (_, i) => (i.published ? null : <Tag>{t("Bozza")}</Tag>),
                   },
                   { title: t("Nota"), dataIndex: "note", ellipsis: true },
                 ]}

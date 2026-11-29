@@ -31,7 +31,7 @@ describe("buildHoursCsv", () => {
       shift_id: "s1", day: "2026-11-25",
       start_at: "2026-11-25T08:00:00Z", end_at: "2026-11-25T13:00:00Z",
       planned_start_at: "2026-11-25T08:00:00Z", planned_end_at: "2026-11-25T12:00:00Z",
-      note: "extra; evento",
+      note: "extra; evento", published: true,
     }],
   };
   it("writes a header, a line per shift and a total per rider", () => {
