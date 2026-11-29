@@ -671,6 +671,32 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Shifts and hours: text only, no screenshot */}
+        <section className="lp-shifts" id="shifts">
+          <div className="lp-wrap">
+            <Head label={t.shifts.label} title={t.shifts.title}>
+              <p className="lp-lead">{t.shifts.text}</p>
+            </Head>
+            <dl className="lp-shifts-grid">
+              {t.shifts.items.map((item) => (
+                <div key={item.title}>
+                  <dt>{item.title}</dt>
+                  <dd>{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="lp-provided">
+              <span className="lp-provided-mark" aria-hidden="true">
+                <CheckOutlined />
+              </span>
+              <div>
+                <h3>{t.shifts.providedTitle}</h3>
+                <p>{t.shifts.provided}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Getting started */}
         <section className="lp-start" id="start">
           <div className="lp-wrap">

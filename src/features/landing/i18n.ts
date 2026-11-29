@@ -103,6 +103,8 @@ export interface Dict {
     moreTitle: string;
     more: Item[];
   };
+  /** Rider availability and hourly shifts. Text only (no screenshot); says it is included and handled by us. */
+  shifts: { label: string; title: string; text: string; items: Item[]; providedTitle: string; provided: string };
   start: { label: string; title: string; steps: Item[]; cta: string };
   pricing: Pricing;
   faq: { label: string; title: string; items: { q: string; a: string }[] };
@@ -244,6 +246,19 @@ const it: Dict = {
       { title: "Esportazioni", text: "Il PDF della giornata, il CSV del mese." },
     ],
   },
+  shifts: {
+    label: "Turni e ore",
+    title: "Chi lavora quando, e quante ore pagare",
+    text: "I rider indicano dal telefono quando sono disponibili. Tu vedi la settimana, copri i turni a ore (nessun turno fisso di mattina o di sera: scegli tu inizio e fine) e a fine mese hai le ore di ognuno, pronte per il pagamento.",
+    items: [
+      { title: "Disponibilità dei rider", text: "Ogni rider indica i giorni e le fasce orarie in cui può lavorare, anche più fasce nello stesso giorno. Tu le vedi tutte insieme, per la settimana." },
+      { title: "Turni a ore", text: "Assegni orari precisi, al quarto d'ora, partendo dalle disponibilità: uno alla volta, in un clic per tutta la settimana, oppure lasci che EchoBox proponga i turni (in anteprima: decidi tu)." },
+      { title: "Copertura ora per ora", text: "Un grafico della giornata mostra quanti rider hai in servizio in ogni ora e dove ne manca qualcuno, rispetto a quanti ne servono." },
+      { title: "Modifiche e ore da pagare", text: "Un'ora in più o un turno più corto? Cambi l'orario quando vuoi: resta traccia di cosa era previsto e di cosa è stato modificato. Le ore di ogni rider, per settimana o per mese, si esportano in CSV." },
+    ],
+    providedTitle: "Incluso, e ce ne occupiamo noi",
+    provided: "La gestione dei turni è inclusa in ogni piano, senza costi in più. Ce ne occupiamo noi: la attiviamo insieme alla tua azienda e ti aiutiamo a impostare le disponibilità e quanti rider ti servono.",
+  },
   start: {
     label: "Come si parte",
     title: "Si parte in tre passi",
@@ -276,7 +291,7 @@ const it: Dict = {
     ordersUnlimited: "Ordini illimitati",
     extraRider: "Rider in più: {price} al mese",
     extraOrders: "Ordini in più: {price} ogni {block}",
-    everyPlan: "Tutti i piani includono tutte le funzioni: ordini, canali radio, modulo di prenotazione, app per i rider, notifiche e statistiche.",
+    everyPlan: "Tutti i piani includono tutte le funzioni: ordini, canali radio, modulo di prenotazione, app per i rider, turni e ore, notifiche e statistiche.",
     yearlyTerms:
       "Piano annuale: si paga in anticipo. Se disdici ti rimborsiamo il canone dei mesi interi che restano, non i rider e gli ordini extra già usati. Un upgrade si paga per i mesi rimanenti; un downgrade vale dal rinnovo.",
     saving: "Risparmi {amount}",
@@ -314,6 +329,7 @@ const it: Dict = {
       { q: "Le guide devono registrarsi?", a: "No. Usano il link di prenotazione della tua azienda e compilano un modulo che richiede un minuto. L'ordine arriva subito a te." },
       { q: "I nostri dati sono separati da quelli di altre aziende?", a: "Sì. Ogni azienda vede solo i propri ordini, rider e guide, e la separazione è applicata direttamente nel database." },
       { q: "In che lingua è l'applicazione?", a: "L'applicazione è in italiano e in inglese, e si cambia lingua dal menu in alto. Questo sito è anche in tedesco e francese: se il tuo team lavora in un'altra lingua, scrivici." },
+      { q: "Posso gestire i turni e le ore dei rider?", a: "Sì. I rider indicano quando sono disponibili, tu assegni i turni a ore, anche partendo dalle loro disponibilità, e a fine settimana o mese vedi le ore di ognuno da pagare. È incluso in ogni piano e lo attiviamo noi con te." },
       { q: "Quanto costa?", a: "Un canone mensile fisso che include rider e ordini, più un piccolo extra solo se superi i limiti. Trovi i prezzi e un calcolatore nella sezione Prezzi." },
     ],
   },
@@ -471,6 +487,19 @@ const en: Dict = {
       { title: "Exports", text: "A PDF of the day, a CSV of the month." },
     ],
   },
+  shifts: {
+    label: "Shifts and hours",
+    title: "Who works when, and how many hours to pay",
+    text: "Riders say from their phone when they are available. You see the week, cover the shifts by the hour (no fixed morning or evening turns: you choose start and end) and at the end of the month you have each rider's hours, ready for payment.",
+    items: [
+      { title: "Rider availability", text: "Each rider says which days and hours they can work, with several windows in the same day if needed. You see them all together for the week." },
+      { title: "Hourly shifts", text: "You assign exact times, to the quarter hour, starting from the availability: one at a time, in one click for the whole week, or let EchoBox propose the shifts (as a preview: you decide)." },
+      { title: "Coverage hour by hour", text: "A chart of the day shows how many riders you have on duty in each hour and where you are short, against how many you need." },
+      { title: "Changes and hours to pay", text: "An extra hour or a shorter shift? Change the time whenever you like: what was planned and what was changed stays on record. Each rider's hours, by week or month, export to CSV." },
+    ],
+    providedTitle: "Included, and we take care of it",
+    provided: "Shift management is included in every plan at no extra cost. We take care of it: we switch it on with your company and help you set up availability and how many riders you need.",
+  },
   start: {
     label: "Getting started",
     title: "Up and running in three steps",
@@ -503,7 +532,7 @@ const en: Dict = {
     ordersUnlimited: "Unlimited orders",
     extraRider: "Extra riders: {price} per month",
     extraOrders: "Extra orders: {price} per {block}",
-    everyPlan: "Every plan has every feature: orders, radio channels, booking form, rider app, notifications and statistics.",
+    everyPlan: "Every plan has every feature: orders, radio channels, booking form, rider app, shifts and hours, notifications and statistics.",
     yearlyTerms:
       "Yearly plan: paid in advance. If you cancel we refund the base fee for the whole months left, not the extra riders and orders already used. An upgrade is paid for the remaining months; a downgrade starts at the renewal.",
     saving: "You save {amount}",
@@ -541,6 +570,7 @@ const en: Dict = {
       { q: "Do guides need to sign up?", a: "No. They use your company's booking link and fill in a form that takes a minute. The order reaches you straight away." },
       { q: "Is our data kept apart from other companies?", a: "Yes. Each company only sees its own orders, riders and guides, and the separation is enforced in the database itself." },
       { q: "What language is the app in?", a: "The app is in Italian and English, and you switch language from the header. This website is also in German and French: if your team works in another language, get in touch." },
+      { q: "Can I manage my riders' shifts and hours?", a: "Yes. Riders say when they are available, you assign hourly shifts, also starting from their availability, and at the end of the week or month you see each rider's hours to pay. It is included in every plan and we set it up with you." },
       { q: "How much does it cost?", a: "A fixed monthly fee that includes riders and orders, plus a small extra only if you go over the limits. You will find the prices and a calculator in the Pricing section." },
     ],
   },
@@ -698,6 +728,19 @@ const de: Dict = {
       { title: "Exporte", text: "Ein PDF des Tages, eine CSV des Monats." },
     ],
   },
+  shifts: {
+    label: "Schichten und Stunden",
+    title: "Wer wann arbeitet und wie viele Stunden zu bezahlen sind",
+    text: "Die Fahrer geben am Handy an, wann sie verfügbar sind. Sie sehen die Woche, besetzen die Schichten stundengenau (keine festen Früh- oder Spätschichten: Sie wählen Beginn und Ende) und haben am Monatsende die Stunden jedes Fahrers, bereit für die Abrechnung.",
+    items: [
+      { title: "Verfügbarkeit der Fahrer", text: "Jeder Fahrer gibt an, an welchen Tagen und zu welchen Zeiten er arbeiten kann, bei Bedarf mit mehreren Zeitfenstern am Tag. Sie sehen alle gemeinsam für die ganze Woche." },
+      { title: "Schichten nach Stunden", text: "Sie legen genaue Zeiten fest, auf die Viertelstunde, ausgehend von der Verfügbarkeit: einzeln, mit einem Klick für die ganze Woche oder indem EchoBox die Schichten vorschlägt (als Vorschau: Sie entscheiden)." },
+      { title: "Besetzung Stunde für Stunde", text: "Ein Tagesdiagramm zeigt, wie viele Fahrer in jeder Stunde im Dienst sind und wo jemand fehlt, im Vergleich zu dem, was Sie brauchen." },
+      { title: "Änderungen und zu zahlende Stunden", text: "Eine Stunde mehr oder eine kürzere Schicht? Sie ändern die Zeit jederzeit: Was geplant war und was geändert wurde, bleibt nachvollziehbar. Die Stunden jedes Fahrers, nach Woche oder Monat, exportieren Sie als CSV." },
+    ],
+    providedTitle: "Inklusive, und wir kümmern uns darum",
+    provided: "Die Schichtverwaltung ist in jedem Tarif ohne Aufpreis enthalten. Wir kümmern uns darum: Wir schalten sie gemeinsam mit Ihrem Unternehmen frei und helfen Ihnen, Verfügbarkeiten und den Fahrerbedarf einzurichten.",
+  },
   start: {
     label: "Einstieg",
     title: "In drei Schritten startklar",
@@ -730,7 +773,7 @@ const de: Dict = {
     ordersUnlimited: "Unbegrenzt viele Aufträge",
     extraRider: "Weiterer Fahrer: {price} pro Monat",
     extraOrders: "Weitere Aufträge: {price} pro {block}",
-    everyPlan: "Jeder Tarif enthält alle Funktionen: Aufträge, Funkkanäle, Buchungsformular, Fahrer-App, Benachrichtigungen und Statistiken.",
+    everyPlan: "Jeder Tarif enthält alle Funktionen: Aufträge, Funkkanäle, Buchungsformular, Fahrer-App, Schichten und Stunden, Benachrichtigungen und Statistiken.",
     yearlyTerms:
       "Jahrestarif: Zahlung im Voraus. Bei Kündigung erstatten wir die Grundgebühr für die verbleibenden vollen Monate, nicht die bereits genutzten zusätzlichen Fahrer und Aufträge. Ein Upgrade wird für die restlichen Monate berechnet; ein Downgrade gilt ab der Verlängerung.",
     saving: "Sie sparen {amount}",
@@ -768,6 +811,7 @@ const de: Dict = {
       { q: "Müssen sich Gästeführer registrieren?", a: "Nein. Sie nutzen den Buchungslink Ihrer Firma und füllen ein Formular aus, das eine Minute dauert. Der Auftrag ist sofort bei Ihnen." },
       { q: "Sind unsere Daten von anderen Firmen getrennt?", a: "Ja. Jede Firma sieht nur ihre eigenen Aufträge, Fahrer und Gästeführer, und die Trennung wird direkt in der Datenbank durchgesetzt." },
       { q: "In welcher Sprache ist die App?", a: "Die App gibt es auf Italienisch und Englisch; die Sprache wechseln Sie oben in der Kopfzeile. Diese Website gibt es auch auf Deutsch und Französisch: Arbeitet Ihr Team in einer anderen Sprache, schreiben Sie uns." },
+      { q: "Kann ich die Schichten und Stunden der Fahrer verwalten?", a: "Ja. Die Fahrer geben an, wann sie verfügbar sind, Sie legen Schichten nach Stunden fest, auch ausgehend von deren Verfügbarkeit, und am Ende der Woche oder des Monats sehen Sie die zu zahlenden Stunden jedes Fahrers. Es ist in jedem Tarif enthalten und wir richten es gemeinsam mit Ihnen ein." },
       { q: "Was kostet es?", a: "Eine feste monatliche Gebühr, die Fahrer und Aufträge enthält, plus ein kleiner Aufpreis nur bei Überschreitung der Grenzen. Die Preise und einen Rechner finden Sie im Abschnitt Preise." },
     ],
   },
@@ -925,6 +969,19 @@ const fr: Dict = {
       { title: "Exports", text: "Un PDF de la journée, un CSV du mois." },
     ],
   },
+  shifts: {
+    label: "Plannings et heures",
+    title: "Qui travaille quand, et combien d'heures payer",
+    text: "Les livreurs indiquent depuis leur téléphone quand ils sont disponibles. Vous voyez la semaine, vous couvrez les services à l'heure près (pas de service du matin ou du soir figé : vous choisissez le début et la fin) et, en fin de mois, vous avez les heures de chacun, prêtes pour la paie.",
+    items: [
+      { title: "Disponibilités des livreurs", text: "Chaque livreur indique les jours et les heures où il peut travailler, avec plusieurs plages dans la même journée si besoin. Vous les voyez toutes ensemble pour la semaine." },
+      { title: "Services à l'heure", text: "Vous attribuez des horaires précis, au quart d'heure, à partir des disponibilités : un par un, en un clic pour toute la semaine, ou en laissant EchoBox proposer les services (en aperçu : c'est vous qui décidez)." },
+      { title: "Couverture heure par heure", text: "Un graphique de la journée montre combien de livreurs sont en service à chaque heure et où il en manque, par rapport à ce dont vous avez besoin." },
+      { title: "Modifications et heures à payer", text: "Une heure en plus ou un service plus court ? Vous changez l'horaire quand vous voulez : ce qui était prévu et ce qui a été modifié reste enregistré. Les heures de chaque livreur, par semaine ou par mois, s'exportent en CSV." },
+    ],
+    providedTitle: "Inclus, et nous nous en occupons",
+    provided: "La gestion des plannings est incluse dans chaque formule, sans supplément. Nous nous en occupons : nous l'activons avec votre entreprise et nous vous aidons à définir les disponibilités et le nombre de livreurs dont vous avez besoin.",
+  },
   start: {
     label: "Démarrer",
     title: "Opérationnel en trois étapes",
@@ -957,7 +1014,7 @@ const fr: Dict = {
     ordersUnlimited: "Commandes illimitées",
     extraRider: "Livreur supplémentaire : {price} par mois",
     extraOrders: "Commandes supplémentaires : {price} par {block}",
-    everyPlan: "Toutes les formules incluent toutes les fonctions : commandes, canaux radio, formulaire de réservation, application livreur, notifications et statistiques.",
+    everyPlan: "Toutes les formules incluent toutes les fonctions : commandes, canaux radio, formulaire de réservation, application livreur, plannings et heures, notifications et statistiques.",
     yearlyTerms:
       "Formule annuelle : payée d'avance. En cas de résiliation, nous remboursons le forfait des mois entiers restants, pas les livreurs et commandes supplémentaires déjà utilisés. Une montée en gamme se paie pour les mois restants ; une baisse de formule s'applique au renouvellement.",
     saving: "Vous économisez {amount}",
@@ -995,6 +1052,7 @@ const fr: Dict = {
       { q: "Les guides doivent-ils s'inscrire ?", a: "Non. Ils utilisent le lien de réservation de votre entreprise et remplissent un formulaire d'une minute. La commande vous parvient aussitôt." },
       { q: "Nos données sont-elles séparées de celles des autres entreprises ?", a: "Oui. Chaque entreprise ne voit que ses commandes, livreurs et guides, et la séparation est appliquée dans la base de données elle-même." },
       { q: "Dans quelle langue est l'application ?", a: "L'application est en italien et en anglais, et on change de langue depuis l'en-tête. Ce site existe aussi en allemand et en français : si votre équipe travaille dans une autre langue, écrivez-nous." },
+      { q: "Puis-je gérer les plannings et les heures des livreurs ?", a: "Oui. Les livreurs indiquent quand ils sont disponibles, vous attribuez des services à l'heure, y compris à partir de leurs disponibilités, et en fin de semaine ou de mois vous voyez les heures à payer de chacun. C'est inclus dans chaque formule et nous le mettons en place avec vous." },
       { q: "Combien ça coûte ?", a: "Un forfait mensuel fixe qui inclut des livreurs et des commandes, plus un petit supplément seulement si vous dépassez les limites. Vous trouverez les tarifs et un simulateur dans la section Tarifs." },
     ],
   },
