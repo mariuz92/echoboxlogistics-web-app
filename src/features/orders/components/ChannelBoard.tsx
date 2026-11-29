@@ -204,7 +204,8 @@ export function ChannelUseTable({ uses, timezone, loading = false, emptyText, on
       rowKey={(u) => `${u.channel}-${u.order_id}`}
       dataSource={rows}
       loading={loading}
-      pagination={rows.length > 10 ? { pageSize: 10, size: "small", showSizeChanger: false } : false}
+      // the list has no search, so show up to 50 occupied channels at once instead of hiding rows behind pages
+      pagination={rows.length > 50 ? { pageSize: 50, size: "small", showSizeChanger: false } : false}
       locale={{ emptyText }}
       scroll={{ x: onFree || onOpen ? 760 : 520 }}
       columns={[

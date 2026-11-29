@@ -124,7 +124,7 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Luca Rider").first()).toBeVisible();
     await dialog.getByRole("button", { name: /Crea 1 turno/ }).click();
-    await expect(page.getByText("1 turno creato.")).toBeVisible();
+    await expect(page.getByText(/1 turno creato in bozza/)).toBeVisible();
     await expect(page.getByText(/Fabbisogno coperto/)).toBeVisible();
     await riderContext.close();
   });
