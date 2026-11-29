@@ -91,7 +91,7 @@ export function AutoFillModal({ open, onClose, day, initialScope = "day" }: Auto
       footer={
         <Flex justify="space-between" align="center" wrap gap={8}>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {t("Anteprima: i turni non sono creati finché non confermi.")}
+            {t("Anteprima: i turni non sono creati finché non confermi. Restano in bozza fino alla pubblicazione.")}
           </Typography.Text>
           <Space>
             <Button onClick={onClose}>{t("Annulla")}</Button>

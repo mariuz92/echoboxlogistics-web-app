@@ -68,14 +68,23 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     await page.getByRole("button", { name: "Periodo successivo" }).click();
     await expect(rowOf(page, "Luca Rider")).toContainText("+1 h");
 
-    // ---- the rider sees the shift that was planned for them ----------------------------
+    // ---- the shift is a draft: the rider does not see it until it is published ---------------
+    await rider.reload();
+    await rider.getByRole("button", { name: "Settimana successiva" }).click();
+    await expect(dayCard(rider, "Mercoledì").getByText("Sono disponibile")).toBeVisible(); // the page has loaded
+    await expect(dayCard(rider, "Mercoledì").getByText(/Turno/)).toHaveCount(0);
+
+    // ---- the admin publishes the week; now the rider sees the shift that was planned for them --
+    await page.getByRole("tab", { name: "Settimana" }).click();
+    await page.getByRole("button", { name: "Settimana successiva" }).first().click();
+    await page.getByRole("button", { name: /Pubblica \(\d+\)/ }).click();
+    await page.getByRole("button", { name: "Pubblica", exact: true }).click();
+    await expect(page.getByText(/turn[oi] pubblicat[oi]/)).toBeVisible();
     await rider.reload();
     await rider.getByRole("button", { name: "Settimana successiva" }).click();
     await expect(dayCard(rider, "Mercoledì").getByText("09:00–14:00")).toBeVisible();
 
     // ---- the admin removes the shift; the hours go away --------------------------------
-    await page.getByRole("tab", { name: "Settimana" }).click();
-    await page.getByRole("button", { name: "Settimana successiva" }).first().click();
     await rowOf(page, "Luca Rider").getByRole("button", { name: /Turni di Luca Rider, mer/ }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Elimina turno" }).click();
     await page.getByRole("button", { name: "Elimina", exact: true }).click();
@@ -115,7 +124,7 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Luca Rider").first()).toBeVisible();
     await dialog.getByRole("button", { name: /Crea 1 turno/ }).click();
-    await expect(page.getByText("1 turno creato.")).toBeVisible();
+    await expect(page.getByText(/1 turno creato in bozza/)).toBeVisible();
     await expect(page.getByText(/Fabbisogno coperto/)).toBeVisible();
     await riderContext.close();
   });

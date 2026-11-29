@@ -15,6 +15,7 @@ import {
   listNeeds,
   listShiftEvents,
   listShifts,
+  publishShifts,
   saveAvailability,
   saveNeed,
   saveShift,
@@ -155,7 +156,19 @@ export function useShiftMutations() {
       mutationFn: (shifts: NewShift[]) => createShifts(shifts),
       onSuccess: (count) => {
         refresh();
-        void message.success(tn(count, "{n} turno creato.", "{n} turni creati."));
+        void message.success(
+          tn(count, "{n} turno creato in bozza: pubblicalo quando è pronto.", "{n} turni creati in bozza: pubblicali quando sono pronti."),
+        );
+      },
+      onError,
+    }),
+    publish: useMutation({
+      mutationFn: ({ from, to, riderId }: { from: string; to: string; riderId?: string }) => publishShifts(from, to, riderId),
+      onSuccess: (count) => {
+        refresh();
+        void message.success(
+          count === 0 ? t("Nessun turno da pubblicare.") : tn(count, "{n} turno pubblicato.", "{n} turni pubblicati."),
+        );
       },
       onError,
     }),
@@ -167,7 +180,7 @@ export function useShiftMutations() {
         void message.success(
           count === 0
             ? t("Nessun turno da aggiungere: la disponibilità è già coperta.")
-            : tn(count, "{n} turno aggiunto dalla disponibilità.", "{n} turni aggiunti dalla disponibilità."),
+            : tn(count, "{n} turno aggiunto dalla disponibilità, in bozza.", "{n} turni aggiunti dalla disponibilità, in bozza."),
         );
       },
       onError,

@@ -429,9 +429,27 @@ sender domain). Notices are retried up to five times. The model and the operator
 
 ### 6c. Rider shifts
 
-Apply `20261201000000_rider_shifts.sql` with the other migrations (section 3) and rebuild the web app container (section 4 command, with every
-Compose file). No Edge Function, no secret, no worker. To check: sign in as an admin, open **Turni**; sign in as a rider, open **I miei turni**, save an
-availability, and see it appear on the admin's grid within seconds. See [SHIFTS.md](SHIFTS.md).
+Apply `20261201000000_rider_shifts.sql` and `20261202000000_shift_publishing_and_push.sql` with the other migrations (section 3). Then:
+
+1. **Rebuild the web app container** (section 4 command, with every Compose file) for the Turni pages.
+2. **Redeploy the `notify-rider` Edge Function** for the shift notifications. It is the push function of section 6; only `fcm.ts` changed:
+
+```bash
+(
+  set -e
+  source /opt/echobox/deploy-env.sh
+  install -m 644 /opt/echobox/app/supabase/functions/notify-rider/{index.ts,fcm.ts} \
+    /opt/echobox/supabase/volumes/functions/notify-rider/
+  echobox_supabase up -d --no-deps --force-recreate --wait functions
+  systemctl start echobox-push.service
+  journalctl -u echobox-push.service -n 10 --no-pager
+)
+```
+
+No new secret and no new timer: the `echobox-push` worker already runs every few seconds and now also prepares the shift reminders.
+To check: sign in as an admin, open **Turni**, plan a shift for a rider (it is a draft), press **Pubblica**, and as that rider (with the app on a
+real phone, once the mobile app handles it) see the notification. Without the mobile screens the notification still arrives and opens the app.
+Rider messages are listed in `private.push_deliveries` (state `sent`). See [SHIFTS.md](SHIFTS.md).
 
 ### 7. Backups and retention
 

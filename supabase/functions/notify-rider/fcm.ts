@@ -1,12 +1,47 @@
 type Credentials = { client_email: string; private_key: string; project_id: string };
 
 export type PushMessage = {
-  order_id: string;
-  leg: "delivery" | "pickup";
-  kind: "assignment" | "reminder";
+  /** Order notifications carry the order and the leg; shift notifications carry neither. */
+  order_id: string | null;
+  leg: "delivery" | "pickup" | null;
+  kind: "assignment" | "reminder" | "shift_update" | "shift_reminder";
   token: string;
   expires_at: string;
 };
+
+/**
+ * What the phone shows and the data it receives. The texts are generic on purpose: no times, places or names appear on a
+ * lock screen. The data tells the app where to go: an order (`order_id`, `type` like "reminder_pickup") or the rider's
+ * shifts (`type` "shift_update" or "shift_reminder").
+ */
+export function describe(payload: Pick<PushMessage, "order_id" | "leg" | "kind">): {
+  notification: { title: string; body: string };
+  data: Record<string, string>;
+} {
+  if (payload.kind === "shift_update") {
+    return {
+      notification: { title: "Turni aggiornati", body: "Il tuo programma dei turni è cambiato. Controllalo." },
+      data: { type: "shift_update" },
+    };
+  }
+  if (payload.kind === "shift_reminder") {
+    return {
+      notification: { title: "Promemoria turni", body: "Domani hai dei turni in programma." },
+      data: { type: "shift_reminder" },
+    };
+  }
+  const delivery = payload.leg === "delivery";
+  const notification = payload.kind === "reminder"
+    ? {
+      title: delivery ? "Promemoria consegna" : "Promemoria ritiro",
+      body: "Hai un’attività in programma a breve.",
+    }
+    : {
+      title: delivery ? "Nuova consegna" : "Nuovo ritiro",
+      body: "Hai una nuova attività assegnata.",
+    };
+  return { notification, data: { order_id: payload.order_id ?? "", type: `${payload.kind}_${payload.leg}` } };
+}
 
 export type DeliveryResult = {
   status: "sent" | "skipped" | "failed" | "retry" | "unregistered";
@@ -92,17 +127,7 @@ export class FcmSender {
     const ttl = expiration - Math.floor(Date.now() / 1000);
     if (ttl <= 0) return { status: "skipped", code: "expired" };
 
-    const delivery = payload.leg === "delivery";
-    const reminder = payload.kind === "reminder";
-    const notification = reminder
-      ? {
-        title: delivery ? "Promemoria consegna" : "Promemoria ritiro",
-        body: "Hai un’attività in programma a breve.",
-      }
-      : {
-        title: delivery ? "Nuova consegna" : "Nuovo ritiro",
-        body: "Hai una nuova attività assegnata.",
-      };
+    const { notification, data } = describe(payload);
 
     let response: Response;
     try {
@@ -115,7 +140,7 @@ export class FcmSender {
             message: {
               token: payload.token,
               notification,
-              data: { order_id: payload.order_id, type: `${payload.kind}_${payload.leg}` },
+              data,
               android: {
                 priority: "high",
                 ttl: `${ttl}s`,

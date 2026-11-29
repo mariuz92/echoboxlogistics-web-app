@@ -888,7 +888,7 @@ export function riderHours(db, from, to) {
     row.planned_minutes += (Date.parse(s.planned_end_at) - Date.parse(s.planned_start_at)) / 60000;
     row.shifts += 1;
     if (s.start_at !== s.planned_start_at || s.end_at !== s.planned_end_at) row.adjusted += 1;
-    row.items.push({ shift_id: s.id, day, start_at: s.start_at, end_at: s.end_at, planned_start_at: s.planned_start_at, planned_end_at: s.planned_end_at, note: s.note });
+    row.items.push({ shift_id: s.id, day, start_at: s.start_at, end_at: s.end_at, planned_start_at: s.planned_start_at, planned_end_at: s.planned_end_at, note: s.note, published: s.published_at !== null && s.published_at !== undefined });
     rows.set(s.rider_id, row);
   }
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));

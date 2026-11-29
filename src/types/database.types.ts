@@ -517,6 +517,7 @@ export type Database = {
           note: string
           planned_end_at: string
           planned_start_at: string
+          published_at: string | null
           rider_id: string
           start_at: string
           tenant_id: string
@@ -531,6 +532,7 @@ export type Database = {
           note?: string
           planned_end_at: string
           planned_start_at: string
+          published_at?: string | null
           rider_id: string
           start_at: string
           tenant_id: string
@@ -545,6 +547,7 @@ export type Database = {
           note?: string
           planned_end_at?: string
           planned_start_at?: string
+          published_at?: string | null
           rider_id?: string
           start_at?: string
           tenant_id?: string
@@ -729,6 +732,10 @@ export type Database = {
       admin_create_shifts: { Args: { p_shifts: Json }; Returns: number }
       admin_delete_need: { Args: { p_need_id: string }; Returns: undefined }
       admin_delete_shift: { Args: { p_shift_id: string }; Returns: undefined }
+      admin_publish_shifts: {
+        Args: { p_from: string; p_rider_id?: string; p_to: string }
+        Returns: number
+      }
       admin_save_need: {
         Args: {
           p_end_at: string

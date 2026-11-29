@@ -159,10 +159,11 @@ The plans, limits, invoices, requests, notices, console pages, customer screen a
 
 Rider availability, hourly shifts, the day chart, staffing needs, auto-fill and the hours report are done ([SHIFTS.md](SHIFTS.md)).
 
-- [ ] **Publish the week** (decided: yes, next). Today shifts are visible to riders as soon as they exist. Add a draft/published state so the admin can prepare a week and publish it when ready; riders (web and mobile) see only published shifts, the admin sees both, and changes to a published shift reach the rider at once.
-- [ ] **Push notifications** (decided: yes, next, together with publishing): tell the rider when a shift is published, changed or removed, plus a reminder the evening before (the push worker already exists for orders).
+- [x] **Publish the week** (done). Today shifts are visible to riders as soon as they exist. Add a draft/published state so the admin can prepare a week and publish it when ready; riders (web and mobile) see only published shifts, the admin sees both, and changes to a published shift reach the rider at once.
+- [x] **Push notifications** (done, server side): tell the rider when a shift is published, changed or removed, plus a reminder the evening before (the push worker already exists for orders).
 - [ ] Hourly rate per rider (and an optional overtime rate) with the estimated amount to pay next to the hours; export for the accountant. Decided: not now, maybe later.
-- [ ] **Mobile app**: availability screen, "my shifts", and the notification; see [MOBILE_UPDATES.md](MOBILE_UPDATES.md).
+- [ ] **Mobile app** (decided: for later): availability screen, "my shifts", and handling the shift notifications; see [MOBILE_UPDATES.md](MOBILE_UPDATES.md).
+- [ ] A dedicated Android notification channel for shifts (today the messages use the existing `order_updates` channel, so no app change is needed).
 - [ ] Recurring availability ("every Monday and Wednesday 09:00–13:00") and "copy last week" for riders.
 - [ ] Recurring staffing needs (a weekly pattern) instead of copying them by hand.
 - [ ] Rider-side requests: swap a shift, say "I cannot make it", with the admin approving.

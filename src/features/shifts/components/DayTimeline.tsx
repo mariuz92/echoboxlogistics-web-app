@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Button, Flex, Segmented, Tag, Tooltip, Typography, theme } from "antd";
-import { LeftOutlined, RightOutlined, ThunderboltOutlined } from "@ant-design/icons";
+import { Button, Flex, Popconfirm, Segmented, Tag, Tooltip, Typography, theme } from "antd";
+import { LeftOutlined, RightOutlined, SendOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { dayjs } from "../../../lib/dates";
 import { useReadyUser } from "../../../providers/current-user";
 import type { RiderAvailability, RiderShift } from "../api";
@@ -14,9 +14,9 @@ import {
   toSpan,
   type CoverageLevel,
 } from "../coverage";
-import { useAvailability, useNeeds, useShifts } from "../hooks";
+import { useAvailability, useNeeds, useShiftMutations, useShifts } from "../hooks";
 import { nameOf, useRiders } from "../riders";
-import { dayKeyOf, formatDuration, isAdjusted, minutesBetween, timeRange, weekStartOf } from "../time";
+import { dayKeyOf, formatDuration, isAdjusted, isDraft, minutesBetween, timeRange, weekStartOf } from "../time";
 import { NeedsEditor } from "./NeedsEditor";
 import { ShiftEditor } from "./ShiftEditor";
 import { t } from "../../../i18n";
@@ -45,6 +45,7 @@ export function DayTimeline({ onAutoFill }: DayTimelineProps) {
   const range = useMemo(() => ({ from: new Date(b.start).toISOString(), to: new Date(b.end).toISOString() }), [b]);
   const { data: availability = [] } = useAvailability(range);
   const { data: shifts = [] } = useShifts(range);
+  const { publish } = useShiftMutations();
   const weekStart = useMemo(() => weekStartOf(dayjs(day)), [day]);
   const weekRange = useMemo(() => {
     const start = dayBounds(weekStart.format("YYYY-MM-DD"), tz).start;
@@ -109,6 +110,7 @@ export function DayTimeline({ onAutoFill }: DayTimelineProps) {
   const label = dayjs(day).format("dddd D MMMM YYYY");
   const editRider = editing ? riders.find((r) => r.id === editing) : undefined;
   const hasNeeds = need.some((n) => n > 0);
+  const drafts = shifts.filter((s) => isDraft(s) && dayKeyOf(s.start_at, tz) === day).length;
 
   return (
     <>
@@ -132,9 +134,21 @@ export function DayTimeline({ onAutoFill }: DayTimelineProps) {
               { value: "full", label: t("24 ore") },
             ]}
           />
-          <Button type="primary" icon={<ThunderboltOutlined />} onClick={() => onAutoFill(day)}>
+          <Button icon={<ThunderboltOutlined />} onClick={() => onAutoFill(day)}>
             {t("Riempi in automatico")}
           </Button>
+          <Popconfirm
+            title={t("Pubblicare i turni del giorno?")}
+            description={t("I rider vedranno i turni e riceveranno una notifica.")}
+            okText={t("Pubblica")}
+            cancelText={t("Annulla")}
+            disabled={drafts === 0}
+            onConfirm={() => publish.mutate({ from: day, to: day })}
+          >
+            <Button type="primary" icon={<SendOutlined />} disabled={drafts === 0} loading={publish.isPending}>
+              {drafts > 0 ? t("Pubblica il giorno ({n})", { n: drafts }) : t("Pubblica il giorno")}
+            </Button>
+          </Popconfirm>
         </Flex>
       </Flex>
 
@@ -154,6 +168,9 @@ export function DayTimeline({ onAutoFill }: DayTimelineProps) {
         )}
         <Tag color="blue" style={{ margin: 0 }}>{t("Turno")}</Tag>
         <Tag color="gold" style={{ margin: 0 }}>{t("Turno modificato")}</Tag>
+        <Tag color="blue" variant="outlined" style={{ margin: 0, borderStyle: "dashed", background: "transparent" }}>
+          {t("Bozza (il rider non la vede)")}
+        </Tag>
         <Tag color="green" variant="outlined" style={{ margin: 0, borderStyle: "dashed", background: "transparent" }}>
           {t("Disponibile")}
         </Tag>
@@ -203,9 +220,9 @@ export function DayTimeline({ onAutoFill }: DayTimelineProps) {
                     </Tooltip>
                   ))}
                   {mine.map((s) => (
-                    <Tooltip key={s.id} title={`${nameOf(r)} · ${timeRange(s.start_at, s.end_at, tz)} (${formatDuration(minutesBetween(s.start_at, s.end_at))})`}>
+                    <Tooltip key={s.id} title={`${nameOf(r)} · ${timeRange(s.start_at, s.end_at, tz)} (${formatDuration(minutesBetween(s.start_at, s.end_at))})${isDraft(s) ? ` · ${t("Bozza")}` : ""}`}>
                       <div
-                        style={{ position: "absolute", top: 8, bottom: 8, ...bar(s.start_at, s.end_at), borderRadius: 6, background: isAdjusted(s) ? token.colorWarning : token.colorPrimary, color: "#fff", fontSize: 12, lineHeight: `${ROW_HEIGHT - 16}px`, padding: "0 6px", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", boxShadow: token.boxShadowTertiary }}
+                        style={{ position: "absolute", top: 8, bottom: 8, ...bar(s.start_at, s.end_at), borderRadius: 6, background: isDraft(s) ? token.colorBgContainer : isAdjusted(s) ? token.colorWarning : token.colorPrimary, border: isDraft(s) ? `2px dashed ${isAdjusted(s) ? token.colorWarning : token.colorPrimary}` : undefined, boxSizing: "border-box", color: isDraft(s) ? token.colorText : "#fff", fontSize: 12, lineHeight: `${ROW_HEIGHT - 16}px`, padding: "0 6px", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", boxShadow: token.boxShadowTertiary }}
                       >
                         {timeRange(s.start_at, s.end_at, tz)}
                       </div>
