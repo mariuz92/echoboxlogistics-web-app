@@ -31,6 +31,7 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     const riderContext = await newUserContext(browser, { viewport: { width: 390, height: 844 } });
     const rider = await riderContext.newPage();
     await login(rider, ACCOUNTS.rider1);
+    await expect(rider.getByRole("heading", { name: "Le mie consegne", level: 2 })).toBeVisible(); // signed in
     await rider.goto("/my-shifts");
     await expect(rider.getByRole("heading", { name: "I miei turni", level: 2 })).toBeVisible();
     await rider.getByRole("button", { name: "Settimana successiva" }).click();
@@ -59,7 +60,7 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     await dialog.getByRole("button", { name: "Salva" }).first().click();
     await expect(page.getByText("Turno salvato.")).toBeVisible();
     await expect(dialog.getByText(/Pianificato 09:00–13:00/)).toBeVisible();
-    await dialog.getByRole("button", { name: "Close" }).first().click();
+    await page.locator(".ant-modal-wrap").click({ position: { x: 4, y: 4 } }); // click outside the window
     await expect(dialog).toBeHidden();
 
     // ---- the hours to pay show the extra hour ------------------------------------------
@@ -90,6 +91,7 @@ test.describe("rider shifts: availability, planning and hours to pay", () => {
     const riderContext = await newUserContext(browser, { viewport: { width: 390, height: 844 } });
     const rider = await riderContext.newPage();
     await login(rider, ACCOUNTS.rider1);
+    await expect(rider.getByRole("heading", { name: "Le mie consegne", level: 2 })).toBeVisible(); // signed in
     await rider.goto("/my-shifts");
     await rider.getByRole("button", { name: "Settimana successiva" }).click();
     const thursday = dayCard(rider, "Giovedì");

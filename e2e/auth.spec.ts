@@ -47,11 +47,12 @@ test.describe("authentication and access control", () => {
     await login(page, ACCOUNTS.rider1);
     await expect(page.getByRole("heading", { name: "Le mie consegne", level: 2 })).toBeVisible();
 
-    // navigation is limited to the rider's own screen
-    await expect(page.getByRole("menuitem")).toHaveCount(1);
+    // navigation is limited to the rider's own screens: their jobs and their shifts
+    await expect(page.getByRole("menuitem")).toHaveCount(2);
+    await expect(page.getByRole("menuitem", { name: "I miei turni" })).toHaveCount(1);
     await expect(page.getByRole("menuitem", { name: "Dashboard" })).toHaveCount(0);
 
-    for (const path of ["/dashboard", "/riders", "/guides", "/settings", "/calendar"]) {
+    for (const path of ["/dashboard", "/riders", "/shifts", "/guides", "/settings", "/calendar"]) {
       await page.goto(path);
       await expect(page.getByText("Accesso non consentito")).toBeVisible();
     }
