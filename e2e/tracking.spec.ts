@@ -73,7 +73,7 @@ test.describe("guide tracking: the guide follows their order", () => {
 
     // ---- delivered: the delivery step is done and the rider is no longer shown -------------------------------------
     await jobCard(rider, guide).getByRole("button", { name: "Consegna completata" }).click();
-    await expect(rowOf(admin, guide).getByText("Attesa ritiro")).toBeVisible();
+    await expect(rowOf(admin, guide).getByText("Consegnato", { exact: true })).toBeVisible(); // no pickup was planned, so it is just delivered
     await page.reload();
     await expect(page.getByText("Radio consegnate")).toBeVisible();
     await expect(page.getByText("Il tuo rider")).toHaveCount(0);
