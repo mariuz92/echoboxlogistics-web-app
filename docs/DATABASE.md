@@ -12,6 +12,7 @@ The schema lives in `supabase/migrations/` (apply order = file name order):
 | `20261119000000_contact_messages.sql` | `contact_messages` for the landing-page contact form (service role only, written by the `contact` Edge Function) |
 | `20261120000000_channels_any_range.sql` | channel range 1–10,000 per company, time-based channel conflicts, `get_channel_board` |
 | `20261130000000_channel_hold_until_freed.sql` | a channel stays occupied until its order is picked up or cancelled (`channel_hold`), `overdue` on the board |
+| `20261204000000_dashboard_in_progress.sql` | the dashboard treats the month that contains today as in progress, also on its last day |
 | `20261203000000_order_tracking.sql` | the guide's tracking page: `orders.tracking_token`, whether guides see the rider, `get_order_tracking` (no login) ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)) |
 | `20261202000000_shift_publishing_and_push.sql` | shifts are drafts until published (`published_at`, riders see only published), `admin_publish_shifts`, push notifications for shifts (queue, reminders) |
 | `20261201000000_rider_shifts.sql` | rider availability, hourly shifts (with the planned times and a history), staffing needs, hours report, RPCs ([SHIFTS.md](SHIFTS.md)) |

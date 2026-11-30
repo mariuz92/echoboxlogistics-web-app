@@ -38,7 +38,7 @@ test.describe("guide tracking: the guide follows their order", () => {
     await expect(drawer.getByText("Dettagli ordine")).toBeVisible();
     const trackUrl = await drawer.getByLabel("Link per la guida").inputValue();
     expect(trackUrl).toMatch(/\/track\/[0-9a-f]{32}$/);
-    await drawer.getByRole("button", { name: "Chiudi", exact: true }).click();
+    await drawer.getByRole("button", { name: "Chiudi", exact: true }).last().click(); // the footer button (the drawer also has a close icon)
 
     await admin.getByPlaceholder("Cerca guida, telefono, indirizzo…").fill(guide);
     await expect(admin.locator("tbody tr.ant-table-row")).toHaveCount(1);
