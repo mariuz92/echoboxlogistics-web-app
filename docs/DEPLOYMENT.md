@@ -454,11 +454,10 @@ Rider messages are listed in `private.push_deliveries` (state `sent`). See [SHIF
 ### 6d. Guide tracking
 
 Apply `20261203000000_order_tracking.sql` with the other migrations (section 3) and rebuild the web app container (section 4 command, with every
-Compose file). Nothing else: no Edge Function, secret or timer. The new image also sends `Permissions-Policy: geolocation=(self)` so riders' phones may
-share their position from the web app; if your host reverse proxy adds its own `Permissions-Policy` header, it must not forbid geolocation.
-To check: make a booking on `/book/<company>` (the page shows the order), open the order as an admin, copy **Link per la guida**, assign a rider,
-reload the guide's page (rider, **Chiama**, **Scrivi su WhatsApp**), then as that rider turn on **Condividi la mia posizione con la guida**, start the delivery
-and reload the guide's page (the map). See [GUIDE_TRACKING.md](GUIDE_TRACKING.md) (also: update the privacy policy before using the position).
+Compose file). Nothing else: no Edge Function, secret, timer or proxy change.
+To check: make a booking on `/book/<company>` (the page shows the order), open the order as an admin, copy **Link per la guida**, assign a rider and
+reload the guide's page (the rider with **Chiama** and **Scrivi su WhatsApp**); start the delivery as that rider and reload (the step "Radio in consegna").
+See [GUIDE_TRACKING.md](GUIDE_TRACKING.md).
 
 ### 7. Backups and retention
 

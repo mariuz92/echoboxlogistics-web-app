@@ -131,16 +131,11 @@ The guide follows their order from its private link: details, privacy rules and 
 # The guide's view of one order (works without signing in; null for an unknown or expired token)
 curl -s "$BASE/rest/v1/rpc/get_order_tracking" -H "apikey: $ANON" -H "Content-Type: application/json" \
   -d '{"p_token":"<32 hex characters>"}'
-
-# A rider's phone says where it is (stored only while the rider has an order on the way)
-curl -s "$BASE/rest/v1/rpc/report_rider_location" -H "apikey: $ANON" -H "Authorization: Bearer $RIDER_TOKEN" -H "Content-Type: application/json" \
-  -d '{"p_lat":41.9028,"p_lng":12.4964,"p_accuracy":12}'
 ```
 
 | Function | Who | Body | Returns |
 |---|---|---|---|
-| `get_order_tracking` | anyone with the token | `{p_token}` | the guide's view (progress, rider, position) or `null` |
-| `report_rider_location` | rider | `{p_lat, p_lng, p_accuracy?}` | `true` when stored (only on a trip), `false` otherwise |
+| `get_order_tracking` | anyone with the token | `{p_token}` | the guide's view (progress, rider's first name and phone) or `null` |
 | `admin_regenerate_tracking_token` | admin | `{p_order_id}` | the new token (the old link stops working) |
 | `create_public_order` | anyone | as before | now returns the tracking token |
 

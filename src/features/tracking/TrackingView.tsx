@@ -1,10 +1,10 @@
 import { Link } from "react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Descriptions, Flex, Result, Skeleton, Space, Tag, Typography } from "antd";
-import { CheckCircleFilled, EnvironmentOutlined, PhoneOutlined, WhatsAppOutlined } from "@ant-design/icons";
-import { fmtDateTime, fmtRelative } from "../../lib/dates";
+import { CheckCircleFilled, PhoneOutlined, WhatsAppOutlined } from "@ant-design/icons";
+import { fmtDateTime } from "../../lib/dates";
 import { getOrderTracking } from "./api";
-import { mapsLink, osmEmbedUrl, telLink, whatsappLink } from "./contact";
+import { telLink, whatsappLink } from "./contact";
 import { trackingSteps, type StepKey, type TrackingStep } from "./steps";
 import type { OrderTracking } from "./types";
 import { t } from "../../i18n";
@@ -109,36 +109,6 @@ function RiderCard({ order }: { order: OrderTracking }) {
   );
 }
 
-function LocationCard({ order }: { order: OrderTracking }) {
-  const loc = order.location;
-  if (!loc) {
-    return (
-      <Card size="small" title={t("Dove si trova")}>
-        <Typography.Text type="secondary">{t("La posizione del rider non è disponibile al momento.")}</Typography.Text>
-      </Card>
-    );
-  }
-  return (
-    <Card size="small" title={t("Dove si trova")} styles={{ body: { padding: 0 } }}>
-      <iframe
-        title={t("Posizione del rider sulla mappa")}
-        src={osmEmbedUrl(loc.lat, loc.lng)}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        style={{ border: 0, width: "100%", height: 260, display: "block" }}
-      />
-      <Flex justify="space-between" align="center" wrap gap={8} style={{ padding: "10px 16px" }}>
-        <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-          {t("Posizione aggiornata {when}", { when: fmtRelative(loc.at) })}
-        </Typography.Text>
-        <Button size="small" icon={<EnvironmentOutlined />} href={mapsLink(loc.lat, loc.lng)} target="_blank" rel="noopener noreferrer">
-          {t("Apri nella mappa")}
-        </Button>
-      </Flex>
-    </Card>
-  );
-}
-
 interface TrackingViewProps {
   token: string;
   /** Shown inside another page (right after booking): no outer title. */
@@ -211,8 +181,7 @@ export function TrackingView({ token, embedded = false }: TrackingViewProps) {
       )}
 
       {data.rider && <RiderCard order={data} />}
-      {data.rider && onTheWay && <LocationCard order={data} />}
-
+      
       <Card size="small" title={t("Dettagli")}>
         <Descriptions
           size="small"

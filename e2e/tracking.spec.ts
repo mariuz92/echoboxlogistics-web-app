@@ -10,7 +10,7 @@ test.describe("guide tracking: the guide follows their order", () => {
     await cleanupE2eData(playwright);
   });
 
-  test("progress, the rider with call and WhatsApp, and the rider's position while on the way", async ({ page, browser }) => {
+  test("progress, and the rider with call and WhatsApp", async ({ page, browser }) => {
     const guide = e2eName("Tracking");
 
     // ---- the guide books and lands on their order -------------------------------------------
@@ -55,36 +55,27 @@ test.describe("guide tracking: the guide follows their order", () => {
     await expect(page.getByText("Luca Rider")).toHaveCount(0); // first name only
     await expect(page.getByRole("link", { name: /Chiama/ })).toHaveAttribute("href", "tel:+393331111111");
     await expect(page.getByRole("link", { name: /Scrivi su WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/393331111111\?text=/);
-    await expect(page.getByText("Dove si trova")).toHaveCount(0); // not on the way yet
 
-    // ---- the rider shares their position and starts the delivery -----------------------------------------
-    const riderContext = await newUserContext(browser, {
-      viewport: { width: 390, height: 844 },
-      geolocation: { latitude: 41.9028, longitude: 12.4964 },
-      permissions: ["geolocation"],
-    });
+    // ---- the rider starts the delivery on their phone -------------------------------------------------------------
+    const riderContext = await newUserContext(browser, { viewport: { width: 390, height: 844 } });
     const rider = await riderContext.newPage();
     await login(rider, ACCOUNTS.rider1);
     await expect(jobCard(rider, guide)).toBeVisible();
-    await rider.getByRole("switch", { name: "Condividi la mia posizione con la guida" }).click();
     await jobCard(rider, guide).getByRole("button", { name: "Avvia consegna" }).click();
     await expect(rider.getByText("Consegna avviata")).toBeVisible();
-    await expect(rider.getByText("Posizione condivisa")).toBeVisible({ timeout: 30_000 });
 
-    // ---- the guide sees the order on its way and where the rider is ----------------------------------------
+    // ---- the guide sees the order on its way (and still no map, no position) ---------------------------------------
     await page.reload();
     await expect(page.getByText("Radio in consegna")).toBeVisible();
     await expect(page.getByText("In arrivo")).toBeVisible();
-    await expect(page.getByText("Dove si trova")).toBeVisible();
-    await expect(page.locator('iframe[title="Posizione del rider sulla mappa"]')).toBeVisible();
-    await expect(page.getByText(/Posizione aggiornata/)).toBeVisible();
+    await expect(page.getByText("Sta arrivando con le radio")).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
 
-    // ---- delivered: the position goes away and the rider is no longer shown -----------------------------------
+    // ---- delivered: the delivery step is done and the rider is no longer shown -------------------------------------
     await jobCard(rider, guide).getByRole("button", { name: "Consegna completata" }).click();
     await expect(rowOf(admin, guide).getByText("Attesa ritiro")).toBeVisible();
     await page.reload();
     await expect(page.getByText("Radio consegnate")).toBeVisible();
-    await expect(page.locator('iframe[title="Posizione del rider sulla mappa"]')).toHaveCount(0);
     await expect(page.getByText("Il tuo rider")).toHaveCount(0);
 
     // ---- a replaced link stops the old one -----------------------------------------------------------------------

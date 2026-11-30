@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(48);
+select plan(36);
 
 insert into auth.users (id, email, email_confirmed_at, encrypted_password, raw_user_meta_data) values
   ('dddd1111-0000-4000-8000-000000000001', 'admin-trk@example.test', now(), 'x', '{}'),
@@ -54,7 +54,6 @@ set local role anon;
 select is((public.get_order_tracking((select t1 from tok)))->'rider'->>'name', 'Anna', 'the guide sees the rider''s first name only');
 select is((public.get_order_tracking((select t1 from tok)))->'rider'->>'phone', '+39 333 111 2222', 'and the phone, to call or text');
 select is((public.get_order_tracking((select t1 from tok)))->'rider'->>'leg', 'delivery', 'for the delivery');
-select is((public.get_order_tracking((select t1 from tok)))->'location', 'null'::jsonb, 'no position until the rider is on the way');
 reset role;
 
 -- The company can hide the rider --------------------------------------------------------------------------------
@@ -64,44 +63,16 @@ select is((public.get_order_tracking((select t1 from tok)))->'rider', 'null'::js
 reset role;
 update public.tenants set guide_sees_rider = true where id = 'dddd1111-0000-4000-8000-0000000000a1';
 
--- On the way: the rider's position -----------------------------------------------------------------------------------
+-- On the way: the guide still sees the rider -----------------------------------------------------------------------------------------
 update public.orders set status = 'out_for_delivery' where id = 'dddd1111-0000-4000-8000-0000000000b1';
-set local request.jwt.claim.sub = 'dddd1111-0000-4000-8000-000000000002';
-set local request.jwt.claims = '{"sub":"dddd1111-0000-4000-8000-000000000002","aal":"aal1"}';
-select is(public.report_rider_location(41.9028, 12.4964, 12), true, 'a rider on the way reports their position');
-reset role;
 set local role anon;
-select is((public.get_order_tracking((select t1 from tok)))->'location'->>'lat', '41.9028', 'the guide sees where the rider is');
-select is((public.get_order_tracking((select t1 from tok)))->'location'->>'accuracy_m', '12', 'and how precise it is');
+select is((public.get_order_tracking((select t1 from tok)))->'rider'->>'name', 'Anna', 'while the rider is on the way the guide sees them');
+select is((public.get_order_tracking((select t1 from tok)))->>'status', 'out_for_delivery', 'and the status');
+select ok(not ((public.get_order_tracking((select t1 from tok))) ? 'location'), 'no position of the rider is ever part of it');
 reset role;
-update private.rider_locations set recorded_at = now() - interval '11 minutes';
-set local role anon;
-select is((public.get_order_tracking((select t1 from tok)))->'location', 'null'::jsonb, 'an old position (over 10 minutes) is not shown');
-reset role;
-update private.rider_locations set recorded_at = now();
-update public.tenants set guide_sees_location = false where id = 'dddd1111-0000-4000-8000-0000000000a1';
-set local role anon;
-select is((public.get_order_tracking((select t1 from tok)))->'location', 'null'::jsonb, 'the company can keep the position private');
-select is((public.get_order_tracking((select t1 from tok)))->'rider'->>'name', 'Anna', 'while the rider stays visible');
-reset role;
-update public.tenants set guide_sees_location = true where id = 'dddd1111-0000-4000-8000-0000000000a1';
 
--- Who may report, and what ----------------------------------------------------------------------------------------------
-select throws_ok($$select public.report_rider_location(91, 0)$$, 'P0001', 'invalid_location', 'a position outside the globe is refused');
-select throws_ok($$select public.report_rider_location(10, 200)$$, 'P0001', 'invalid_location', 'in either direction');
-select throws_ok($$select public.report_rider_location(10, 10, -1)$$, 'P0001', 'invalid_location', 'and a negative accuracy');
-set local request.jwt.claim.sub = 'dddd1111-0000-4000-8000-000000000001';
-set local request.jwt.claims = '{"sub":"dddd1111-0000-4000-8000-000000000001","aal":"aal1"}';
-select throws_ok($$select public.report_rider_location(41.9, 12.4)$$, '42501', 'not_authorized', 'an admin who is not a rider cannot report');
-set local request.jwt.claim.sub = 'dddd1111-0000-4000-8000-000000000003';
-set local request.jwt.claims = '{"sub":"dddd1111-0000-4000-8000-000000000003","aal":"aal1"}';
-select is(public.report_rider_location(41.9, 12.4), false, 'a rider with nothing on the way stores nothing');
-select is((select count(*) from private.rider_locations where rider_id = 'dddd1111-0000-4000-8000-000000000003')::integer, 0, 'really nothing');
-select is((select count(*) from private.rider_locations)::integer, 1, 'the other rider''s position is untouched');
-
--- Delivered: the position is deleted at once, and there is no rider until the pickup is assigned -----------------------------
+-- Delivered: there is no rider until the pickup is assigned -----------------------------
 update public.orders set status = 'delivered', delivered_at = now() where id = 'dddd1111-0000-4000-8000-0000000000b1';
-select is((select count(*) from private.rider_locations)::integer, 0, 'when the delivery ends the stored position is deleted');
 set local role anon;
 select is((public.get_order_tracking((select t1 from tok)))->'rider', 'null'::jsonb, 'after the delivery there is no rider to show');
 reset role;

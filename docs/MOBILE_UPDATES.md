@@ -12,8 +12,7 @@ is reading new fields and calling new functions: no new backend per feature. App
 | 4 | Rider availability and shifts (published only) | `20261201000000_rider_shifts.sql`, `20261202000000_shift_publishing_and_push.sql` | medium, later | riders (admins can use the web) |
 | 5 | Delete my account (Play Store) | none yet | small | store listing |
 | 6 | Push for shifts (the server already sends them) | `20261202000000_shift_publishing_and_push.sql` | small, later | riders, after 4 |
-| 7 | Rider position for the guide's page (background reporting) | `20261203000000_order_tracking.sql` | small, later | riders (optional) |
-| 8 | Decision dashboard | `20261123000000_dashboard_insights.sql` (already applied) | optional | admins, if the app shows a dashboard |
+| 7 | Decision dashboard | `20261123000000_dashboard_insights.sql` (already applied) | optional | admins, if the app shows a dashboard |
 
 Migrations to apply on the server, in order: `20261127000000`, `20261128000000` (landing prices, nothing for mobile), `20261129000000`
 (invoice drafts, nothing for mobile), `20261130000000`, `20261201000000`, `20261202000000`. Section 6b and 6c of [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -127,15 +126,7 @@ The messages carry no times or places (lock screen). Order messages carry `order
 `order_id`**: check `type` first. Until the app handles them, the notification still appears and opens the app. They use the existing Android channel
 `order_updates`; a dedicated channel for shifts can be added later ([TODO.md](TODO.md#13-shifts-follow-ups)).
 
-## 7. Guide tracking: the rider's position (later)
-
-The guide's page needs **nothing in the app**. What the app can add is the rider's **position in the background**, much better than the web page (which
-reports only while it is open). Call `report_rider_location(p_lat, p_lng, p_accuracy)` about every 20 seconds **only while the rider has an order out for
-delivery or pickup** (the server ignores and deletes it otherwise), after an explicit opt-in switch in the app (same wording as the web: *Condividi la mia
-posizione con la guida*; off by default), with a visible indicator, a foreground service on Android and "while using" or "always" location permission on iOS.
-Stop on completion. Nothing else is stored. Details and privacy rules: [GUIDE_TRACKING.md](GUIDE_TRACKING.md).
-
-## 8. Dashboard (only if the app shows one)
+## 7. Dashboard (only if the app shows one)
 
 The web dashboard uses `get_dashboard_insights(p_month)`. The old `get_dashboard_stats` still exists, so the current build keeps working.
 Move to the new one when the app gets a dashboard; response shape in [API.md](API.md).

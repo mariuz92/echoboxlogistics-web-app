@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { internationalDigits, mapsLink, osmEmbedUrl, telLink, whatsappLink } from "./contact";
+import { internationalDigits, telLink, whatsappLink } from "./contact";
 import { forgetOrder, rememberOrder, savedOrders } from "./savedOrders";
 import { trackingSteps } from "./steps";
-import { MIN_GAP_MS, shouldReport } from "./useLocationSharing";
 import type { OrderTracking } from "./types";
 
 describe("phone links", () => {
@@ -28,13 +27,6 @@ describe("phone links", () => {
       "https://wa.me/393331112222?text=Ciao%20Anna%2C%20sono%20la%20guida%20%26%20ho%20una%20domanda",
     );
     expect(whatsappLink("", "x")).toBeNull();
-  });
-  it("builds map links", () => {
-    expect(mapsLink(41.9028, 12.4964)).toBe("https://www.google.com/maps?q=41.90280,12.49640");
-    const url = osmEmbedUrl(41.9028, 12.4964);
-    expect(url).toContain("openstreetmap.org/export/embed.html");
-    expect(url).toContain("marker=41.90280,12.49640");
-    expect(url).toContain("bbox=12.48840,41.89780,12.50440,41.90780");
   });
 });
 
@@ -130,13 +122,5 @@ describe("orders remembered on the device", () => {
     expect(savedOrders("acme")).toEqual([]);
     rememberOrder("acme", "a".repeat(32), 1);
     expect(savedOrders("acme")).toEqual(["a".repeat(32)]);
-  });
-});
-
-describe("location reports", () => {
-  it("sends the first position at once, then at most every 20 seconds", () => {
-    expect(shouldReport(null, 1000)).toBe(true);
-    expect(shouldReport(1000, 1000 + MIN_GAP_MS - 1)).toBe(false);
-    expect(shouldReport(1000, 1000 + MIN_GAP_MS)).toBe(true);
   });
 });

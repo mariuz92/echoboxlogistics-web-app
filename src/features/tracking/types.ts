@@ -17,8 +17,6 @@ export interface OrderTracking {
   picked_up_at: string | null;
   /** The rider of the current leg, when one is assigned and the company shows them. */
   rider: TrackingRider | null;
-  /** Where the rider is, only while they are on the way and sharing (never older than 10 minutes). */
-  location: TrackingLocation | null;
   /** The status changes the order went through, oldest first. */
   events: { status: OrderStatus; at: string }[];
 }
@@ -28,11 +26,4 @@ export interface TrackingRider {
   name: string | null;
   phone: string | null;
   leg: "delivery" | "pickup";
-}
-
-export interface TrackingLocation {
-  lat: number;
-  lng: number;
-  accuracy_m: number | null;
-  at: string;
 }

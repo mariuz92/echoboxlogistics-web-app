@@ -48,7 +48,7 @@ export function GuideLink({ order }: { order: Order }) {
   return (
     <Flex vertical gap={10}>
       <Typography.Text type="secondary">
-        {t("La guida vede a che punto è l’ordine e, se l’azienda lo consente, il rider con il suo numero e dove si trova. Il link è privato: chi lo ha vede questo ordine.")}
+        {t("La guida vede a che punto è l’ordine e, se l’azienda lo consente, il rider con il suo numero. Il link è privato: chi lo ha vede questo ordine.")}
       </Typography.Text>
       <Space.Compact style={{ width: "100%" }}>
         <Input readOnly value={url} prefix={<LinkOutlined />} aria-label={t("Link per la guida")} />

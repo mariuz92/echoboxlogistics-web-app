@@ -628,7 +628,6 @@ export type Database = {
           description: string | null
           disabled_channels: number[]
           domain: string | null
-          guide_sees_location: boolean
           guide_sees_rider: boolean
           id: string
           is_active: boolean
@@ -647,7 +646,6 @@ export type Database = {
           description?: string | null
           disabled_channels?: number[]
           domain?: string | null
-          guide_sees_location?: boolean
           guide_sees_rider?: boolean
           id?: string
           is_active?: boolean
@@ -666,7 +664,6 @@ export type Database = {
           description?: string | null
           disabled_channels?: number[]
           domain?: string | null
-          guide_sees_location?: boolean
           guide_sees_rider?: boolean
           id?: string
           is_active?: boolean
@@ -1022,10 +1019,6 @@ export type Database = {
           p_source: string
         }
         Returns: string
-      }
-      report_rider_location: {
-        Args: { p_accuracy?: number; p_lat: number; p_lng: number }
-        Returns: boolean
       }
       request_plan_change: {
         Args: { p_interval?: string; p_note?: string; p_plan_code: string }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { App, Button, Card, Empty, Flex, InputNumber, Modal, Switch, Tag, Typography } from "antd";
+import { App, Button, Card, Empty, Flex, InputNumber, Modal, Tag, Typography } from "antd";
 import {
   AudioOutlined,
   CheckCircleOutlined,
@@ -16,7 +16,6 @@ import { usePageTitle } from "../../shared/hooks/usePageTitle";
 import type { Order } from "../../types/domain";
 import type { RiderAction } from "./api";
 import { useOrderMutations, useOrdersRealtime, useRiderJobs } from "./hooks";
-import { useLocationSharing, type SharingState } from "../tracking/useLocationSharing";
 import { t } from "../../i18n";
 
 interface JobStep {
@@ -42,21 +41,6 @@ function nextStep(order: Order, riderId: string): { leg: "delivery" | "pickup"; 
   return null;
 }
 
-function SharingStatus({ state, onTheWay }: { state: SharingState; onTheWay: boolean }) {
-  switch (state) {
-    case "sharing":
-      return <Tag color="success">{t("Posizione condivisa")}</Tag>;
-    case "denied":
-      return <Typography.Text type="danger">{t("Permesso negato: consenti la posizione per questo sito nelle impostazioni del browser.")}</Typography.Text>;
-    case "unsupported":
-      return <Typography.Text type="secondary">{t("Questo dispositivo non può condividere la posizione.")}</Typography.Text>;
-    case "error":
-      return <Typography.Text type="warning">{t("Non riesco a inviare la posizione: riprovo.")}</Typography.Text>;
-    default:
-      return <Tag>{onTheWay ? t("Ricerca della posizione…") : t("Si attiva quando parti")}</Tag>;
-  }
-}
-
 /** Jobs list for riders: what to deliver/collect now, plus pickups anyone can claim. */
 export function RiderJobsPage() {
   usePageTitle(t("Le mie consegne"));
@@ -76,14 +60,6 @@ export function RiderJobsPage() {
     }),
     [jobs, profile.id],
   );
-
-  // the rider may share where they are with the guide, only while they are on the way
-  const onTheWay = mine.some(
-    (o) =>
-      (o.status === "out_for_delivery" && o.delivery_rider_id === profile.id) ||
-      (o.status === "out_for_pickup" && o.pickup_rider_id === profile.id),
-  );
-  const sharing = useLocationSharing(onTheWay);
 
   const run = (order: Order, action: RiderAction, done: string, lostCount?: number) =>
     riderAction.mutate(
@@ -184,30 +160,6 @@ export function RiderJobsPage() {
         <SectionSpinner />
       ) : (
         <Flex vertical gap={24} style={{ maxWidth: 720 }}>
-          {mine.length > 0 && (
-            <Card size="small">
-              <Flex justify="space-between" align="flex-start" gap={16}>
-                <div>
-                  <Typography.Text strong>{t("Condividi la mia posizione con la guida")}</Typography.Text>
-                  <div>
-                    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                      {t("La guida vede dove ti trovi solo mentre sei in viaggio per il suo ordine e solo con questa schermata aperta. Finito il viaggio la posizione viene cancellata. Puoi smettere quando vuoi.")}
-                    </Typography.Text>
-                  </div>
-                  {sharing.enabled && (
-                    <div style={{ marginTop: 8 }}>
-                      <SharingStatus state={sharing.state} onTheWay={onTheWay} />
-                    </div>
-                  )}
-                </div>
-                <Switch
-                  checked={sharing.enabled}
-                  onChange={sharing.setEnabled}
-                  aria-label={t("Condividi la mia posizione con la guida")}
-                />
-              </Flex>
-            </Card>
-          )}
           <section>
             <Typography.Title level={4}>{t("Assegnate a me (")}{mine.length})</Typography.Title>
             {mine.length === 0 ? (

@@ -18,7 +18,6 @@ interface CompanyForm {
   timezone: string;
   public_booking_enabled: boolean;
   guide_sees_rider: boolean;
-  guide_sees_location: boolean;
 }
 
 const FALLBACK_ZONES = ["Europe/Rome", "Europe/London", "Europe/Paris", "Europe/Madrid", "Europe/Berlin", "Europe/Lisbon", "Europe/Athens"];
@@ -52,7 +51,6 @@ function CompanySettings() {
         timezone: values.timezone,
         public_booking_enabled: values.public_booking_enabled,
         guide_sees_rider: values.guide_sees_rider,
-        guide_sees_location: values.guide_sees_rider && values.guide_sees_location,
       });
       await refresh();
       void message.success(t("Impostazioni salvate"));
@@ -88,7 +86,6 @@ function CompanySettings() {
                 timezone: tenant.timezone,
                 public_booking_enabled: tenant.public_booking_enabled,
                 guide_sees_rider: tenant.guide_sees_rider,
-                guide_sees_location: tenant.guide_sees_location,
               }}
             >
               <Form.Item
@@ -125,19 +122,6 @@ function CompanySettings() {
               >
                 <Switch checkedChildren={t("Sì")} unCheckedChildren={t("No")} />
               </Form.Item>
-              <Form.Item noStyle shouldUpdate={(a, b) => a.guide_sees_rider !== b.guide_sees_rider}>
-                {({ getFieldValue }) => (
-                  <Form.Item
-                    label={t("La guida vede dove si trova il rider")}
-                    name="guide_sees_location"
-                    valuePropName="checked"
-                    extra={t("Solo mentre il rider è in viaggio per quell’ordine e solo se il rider sceglie di condividere la posizione. Finita la consegna la posizione viene cancellata.")}
-                  >
-                    <Switch disabled={!getFieldValue("guide_sees_rider")} checkedChildren={t("Sì")} unCheckedChildren={t("No")} />
-                  </Form.Item>
-                )}
-              </Form.Item>
-
               <Button type="primary" htmlType="submit" loading={saving}>
                 {t("Salva modifiche")}
               </Button>

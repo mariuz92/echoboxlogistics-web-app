@@ -171,17 +171,14 @@ Rider availability, hourly shifts, the day chart, staffing needs, auto-fill and 
 
 ## 14. Guide tracking follow-ups
 
-The guide follows their order from a private link (progress, rider with call and WhatsApp, position on the way): see [GUIDE_TRACKING.md](GUIDE_TRACKING.md).
+The guide follows their order from a private link (progress, rider with call and WhatsApp): see [GUIDE_TRACKING.md](GUIDE_TRACKING.md). There is no map and no
+position of the rider (decided).
 
-- [ ] **Privacy policy and rider information before using the position**: add the new data (riders' position during a trip, shown to the guide of the order being
-  served; kept only while on the way; deleted at the end) to `/privacy` and to the information given to riders, and check with your advisor whether your agreements
-  with riders need anything more (in Italy: art. 4 Statuto dei lavoratori; GDPR minimisation and transparency).
-- [ ] Mobile: report the position in the background while on a trip ([MOBILE_UPDATES.md](MOBILE_UPDATES.md)); the web page only reports while it is open.
-- [ ] An **estimated arrival** time on the guide's page (needs a route service and its key).
+- [ ] **Privacy policy and rider information**: the rider's first name and phone number are shown to the guide of the order they are serving. Add it to `/privacy` and to the
+  information given to riders; the company can turn it off in Settings.
 - [ ] A company **contact number** on the guide's page ("Chiama l'ufficio"), for when the rider's number is hidden or not answering.
 - [ ] Send the link to the guide **automatically** (e-mail with the booking confirmation; WhatsApp Business API) instead of copy and send.
 - [ ] Show the rider's number only in a time window around the delivery (for example from two hours before), as a company setting.
 - [ ] Push or e-mail the guide when the rider is on the way and when the radios were delivered.
 - [ ] The guide's page in German and French (the app has Italian and English).
 - [ ] Mention the guide's page on the landing page.
-

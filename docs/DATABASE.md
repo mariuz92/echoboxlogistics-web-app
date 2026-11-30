@@ -12,7 +12,7 @@ The schema lives in `supabase/migrations/` (apply order = file name order):
 | `20261119000000_contact_messages.sql` | `contact_messages` for the landing-page contact form (service role only, written by the `contact` Edge Function) |
 | `20261120000000_channels_any_range.sql` | channel range 1–10,000 per company, time-based channel conflicts, `get_channel_board` |
 | `20261130000000_channel_hold_until_freed.sql` | a channel stays occupied until its order is picked up or cancelled (`channel_hold`), `overdue` on the board |
-| `20261203000000_order_tracking.sql` | the guide's tracking page: `orders.tracking_token`, what guides may see, riders' last position, `get_order_tracking` (no login), `report_rider_location` ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)) |
+| `20261203000000_order_tracking.sql` | the guide's tracking page: `orders.tracking_token`, whether guides see the rider, `get_order_tracking` (no login) ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)) |
 | `20261202000000_shift_publishing_and_push.sql` | shifts are drafts until published (`published_at`, riders see only published), `admin_publish_shifts`, push notifications for shifts (queue, reminders) |
 | `20261201000000_rider_shifts.sql` | rider availability, hourly shifts (with the planned times and a history), staffing needs, hours report, RPCs ([SHIFTS.md](SHIFTS.md)) |
 
@@ -138,7 +138,7 @@ claimed twice. `slug` is the public booking identifier (`/book/<slug>`).
 `disabled_channels` lists unusable ones (kept sorted, unique and inside the range by
 `tenants_channel_guard`, which also refuses to drop or disable a channel an open order uses);
 `channels_exclusive` says whether a channel serves one group at a time.
-`guide_sees_rider` and `guide_sees_location` say what guides may see on their order page (the rider's name and phone; where the rider is).
+`guide_sees_rider` says whether guides see the assigned rider's name and phone on their order page.
 
 ### `profiles`
 Platform users, 1:1 with `auth.users`. `roles` must contain at least one role. Users can update only
@@ -233,8 +233,8 @@ authorisation failures use SQLSTATE `42501`. See [API.md](API.md) for request ex
 | `get_channel_board(from, to)` | admin | Open orders holding a channel during the period, with `busy_until` (`null` = until the order is closed) and `overdue` (planned pickup passed, radios not returned) |
 | `get_dashboard_insights(month)` | admin | The dashboard's figures for a month (and the 12 months around it), in the tenant time zone: revenue and quality against the previous period, capacity, alerts, rider workload, guides, lead time, locations |
 | `save_availability`, `admin_save_shift`, `admin_delete_shift`, `admin_create_shifts`, `admin_cover_from_availability`, `get_rider_hours`, `admin_save_need`, `admin_delete_need`, `admin_copy_needs` | rider / admin | Availability, shifts, staffing needs and the hours report; see [SHIFTS.md](SHIFTS.md) |
-| `get_order_tracking(token)` | anon | The guide's view of one order, from its private link: progress, the rider's first name and phone, the rider's position while on the way ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)) |
-| `report_rider_location(lat, lng, accuracy)`, `admin_regenerate_tracking_token(order)` | rider / admin | A rider's phone reports where it is (stored only on a trip); a new guide link for an order |
+| `get_order_tracking(token)` | anon | The guide's view of one order, from its private link: progress and the rider's first name and phone ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)) |
+| `admin_regenerate_tracking_token(order)` | admin | A new guide link for an order (the old one stops working) |
 | `get_public_tenant(slug)` | anon | Company name, time zone and whether bookings are open |
 | `create_public_order(...)` | anon | Public booking: validates, throttles, upserts the guide, creates the order; returns the order's tracking token |
 
