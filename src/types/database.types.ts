@@ -796,6 +796,7 @@ export type Database = {
           source: Database["public"]["Enums"]["order_source"]
           status: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          tracking_token: string
           updated_at: string
         }
         SetofOptions: {
@@ -833,6 +834,7 @@ export type Database = {
           source: Database["public"]["Enums"]["order_source"]
           status: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          tracking_token: string
           updated_at: string
         }
         SetofOptions: {
@@ -1052,6 +1054,7 @@ export type Database = {
           source: Database["public"]["Enums"]["order_source"]
           status: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          tracking_token: string
           updated_at: string
         }
         SetofOptions: {
