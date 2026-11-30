@@ -146,6 +146,134 @@ add there, in order:
 | `cancel_plan_change_request()` | company admins | cancels it |
 | `platform_company_access()` | everyone | `full`, `closeout`, `read_only` or `suspended` (already used for restrictions) |
 
+### Exact shape of `company_billing()` (for the mobile data model)
+
+Checked against the real function output (not guessed). Call it with the admin's session, `supabase.rpc('company_billing')`;
+the result **is** the object below (not wrapped in a list or a key). Keys are always present; a missing value is a JSON `null`.
+
+| Key | Type | Null? | Notes |
+|---|---|---|---|
+| `access_mode` | `"full" \| "closeout" \| "read_only" \| "suspended"` | never | same value as `platform_company_access()` |
+| `subscription` | object | **`null` when the company has no subscription** (then: no plan, full access, no notices) | see below |
+| `plan` | object | `null` when `subscription` is `null` | the **current** plan, even if it is no longer sold; no `sort_order` key |
+| `usage` | object | never | current calendar month in the company's time zone |
+| `estimate` | object | `null` when `subscription` is `null` | what this month would cost |
+| `plans` | array of plan objects | never (maybe empty) | plans an admin can ask for, ordered; each has `sort_order` |
+| `invoices` | array | never (maybe empty) | not drafts, newest first, at most 60 |
+| `request` | object | `null` unless a request is open | |
+| `last_response` | object | `null` if there never was an answer | the latest approved or rejected request |
+
+`subscription`: `plan_code` string · `state` `"trial" \| "active" \| "past_due" \| "expired" \| "cancelled"` · `interval` `"month" \| "year"` ·
+`forever` bool · `ends_at` timestamp or `null` (trial end or renewal date) · `grace_until` timestamp or `null` ·
+`closeout_until` timestamp or `null` · `billing_email` string or `null` · `started_at` timestamp ·
+`next_plan_code` string or `null` · `next_billing_interval` `"month" \| "year"` or `null` (a downgrade scheduled for the renewal).
+
+Plan object (`plan` and each item of `plans`): `code` string · `name` string · `description` string (**may be `""`**) ·
+`currency` string (`"EUR"`) · `price_month` number · `price_year` number or `null` (no yearly price → 12 × monthly) ·
+`included_riders` int or `null` · `included_orders` int or `null` (**`null` = unlimited**) · `extra_rider_price` number (per rider, per month) ·
+`extra_orders_price` number (per block of orders) · `orders_block` int (block size, default 100) · `highlighted` bool (the recommended plan) ·
+`sort_order` int (only in `plans`).
+
+`usage`: `period_start` and `period_end` dates `"YYYY-MM-DD"` (**`period_end` is the last day, inclusive**) · `orders` int (cancelled excluded) ·
+`riders` int (enabled riders; this is what the limit uses) · `active_riders` int (riders with an order this month, information only).
+
+`estimate`: `currency` · `interval` `"month" \| "year"` · `total` number · `usage` (same object as above) ·
+`lines`: array of `{ code: "base" \| "extra_riders" \| "extra_orders", quantity, unit_price, amount }`, plus `block` on `extra_orders`.
+`extra_*` lines exist only when over the included amount; `base` is always there.
+
+Invoice: `id` uuid · `number` string (`EB-2026-0008`) · `status` `"issued" \| "paid" \| "void"` (never `draft` here) · `period_start`, `period_end` dates ·
+`amount` number · `currency` · `issued_at`, `due_at` timestamps (can be `null`) · `paid_at` timestamp or `null` · `external_url` string (https) or `null` ·
+`lines`: array of `{ code?, label?, quantity, unit_price, amount }` (`code` and `label` may be missing, write the parser for that).
+
+`request`: `id`, `to_plan` (plan code), `billing_interval` (**note the name: not `interval`**), `note` (string, may be `""`), `created_at`.
+`last_response`: `to_plan`, `status` `"approved" \| "rejected"`, `response` string or `null`, `handled_at` timestamp.
+
+Parsing notes:
+
+- **Money and prices are JSON numbers with decimals** (`29.00`, but inside invoice `lines` often `29`). Read them as `num`/`double`, never `int`.
+- **Dates** (`period_*`) are plain `"YYYY-MM-DD"`; **timestamps** are ISO-8601 with an offset (`"2026-12-20T11:28:50.821816+00:00"`): parse and show them in the device's time zone.
+- The name differs by place: `subscription.interval`, `estimate.interval`, `subscription.next_billing_interval`, `request.billing_interval`.
+- Unknown extra keys may appear later: ignore them. An unknown `state` or `access_mode` should be shown as-is, not crash the screen.
+
+Real example (an admin on Starter with 4 riders and 305 orders this month, an open request and an earlier rejected one):
+
+```json
+{
+  "access_mode": "full",
+  "subscription": {
+    "plan_code": "starter", "state": "active", "interval": "month", "forever": false,
+    "ends_at": "2026-12-20T11:28:50.821816+00:00", "grace_until": null, "closeout_until": null,
+    "billing_email": "billing@sample.test", "started_at": "2026-11-30T11:28:50.821816+00:00",
+    "next_plan_code": null, "next_billing_interval": null
+  },
+  "plan": {
+    "code": "starter", "name": "Starter", "description": "", "currency": "EUR", "highlighted": false,
+    "price_month": 29.00, "price_year": 290.00, "included_riders": 3, "included_orders": 300,
+    "extra_rider_price": 5.00, "extra_orders_price": 8.00, "orders_block": 100
+  },
+  "usage": { "period_start": "2026-11-01", "period_end": "2026-11-30", "orders": 305, "riders": 4, "active_riders": 0 },
+  "estimate": {
+    "currency": "EUR", "interval": "month", "total": 42.00,
+    "lines": [
+      { "code": "base", "quantity": 1, "unit_price": 29.00, "amount": 29.00 },
+      { "code": "extra_riders", "quantity": 1, "unit_price": 5.00, "amount": 5.00 },
+      { "code": "extra_orders", "quantity": 1, "unit_price": 8.00, "amount": 8.00, "block": 100 }
+    ],
+    "usage": { "period_start": "2026-11-01", "period_end": "2026-11-30", "orders": 305, "riders": 4, "active_riders": 0 }
+  },
+  "plans": [
+    { "code": "starter", "name": "Starter", "description": "", "currency": "EUR", "highlighted": false, "sort_order": 10,
+      "price_month": 29.00, "price_year": 290.00, "included_riders": 3, "included_orders": 300,
+      "extra_rider_price": 5.00, "extra_orders_price": 8.00, "orders_block": 100 },
+    { "code": "pro", "name": "Pro", "description": "", "currency": "EUR", "highlighted": true, "sort_order": 20,
+      "price_month": 79.00, "price_year": 790.00, "included_riders": 10, "included_orders": 1500,
+      "extra_rider_price": 4.00, "extra_orders_price": 6.00, "orders_block": 100 }
+  ],
+  "invoices": [
+    { "id": "088a785b-55af-4190-847c-3e937c0f2632", "number": "EB-2026-0008", "status": "issued",
+      "period_start": "2026-11-01", "period_end": "2026-11-30", "amount": 34.00, "currency": "EUR",
+      "issued_at": "2026-11-28T11:28:50.821816+00:00", "due_at": "2026-12-12T11:28:50.821816+00:00",
+      "paid_at": null, "external_url": null,
+      "lines": [ { "code": "base", "label": "Starter - monthly", "quantity": 1, "unit_price": 29, "amount": 29 },
+                 { "code": "extra_riders", "label": "Extra riders", "quantity": 1, "unit_price": 5, "amount": 5 } ] }
+  ],
+  "request": { "id": "d26e5bdb-cb64-43e7-ad6e-5bdfae765732", "to_plan": "pro", "billing_interval": "year",
+               "note": "We are growing", "created_at": "2026-11-30T11:28:50.821816+00:00" },
+  "last_response": { "to_plan": "business", "status": "rejected", "response": "Please talk to us first",
+                     "handled_at": "2026-10-21T11:28:50.821816+00:00" }
+}
+```
+
+(`plans` is cut to two items here; the real list has every public plan.)
+
+### Notice rules (what the admin home shows)
+
+Same rules as the web app (`src/features/billing/alerts.ts`). Build the list in this order; with no `subscription` the list is empty.
+Each notice has a **stable id**: the user can dismiss it, and it stays dismissed (store the id on the device) until the id changes.
+
+| Order | When | Level | Id | Text (English / Italian in `src/i18n/en.ts`) |
+|---|---|---|---|---|
+| 1 | `state = trial`, `ends_at` set and `days <= 0` | warning | `trial_over:<ends_at date>` | The trial has ended: choose a plan to keep working. |
+| 1 | `state = trial`, `ends_at` set and `1 <= days <= 7` | info | `trial:<ends_at date>` | The trial ends on {date}. Choose a plan to avoid any interruption. |
+| 2 | `state = past_due` | warning | `past_due` | Payment overdue. Settle it by {grace_until} to avoid read-only access. (Without `grace_until`: "Your subscription payment is overdue. Check the invoices.") |
+| 3 | `state = expired` or `cancelled` | warning | `inactive:<state>` | The subscription is not active. Choose a plan. |
+| 4 | orders `reached` | info | `orders_100:<usage.period_start>` | You reached the orders included in your plan ({used} of {included}). You can carry on: extra orders cost {price} per {block}. |
+| 4 | orders `warning` | info | `orders_80:<usage.period_start>` | You have used {used} of the {included} orders included in your plan this month. |
+| 5 | riders `reached` | info | `riders_100:<usage.period_start>` | You have {used} active riders and your plan includes {included}. Each extra rider costs {price} per month. |
+
+- `days = ceil((ends_at − now) in days, fractional)`: 6 h left is `1`, exactly now or past is `0` or less. `<date>` in the id is the `ends_at` day; it only has to be stable on the device.
+- Limit level of a figure (`limitLevel(used, included)`): `included = null` → **unlimited** (no notice); `included <= 0` → `reached` if `used > 0`, else `ok`;
+  otherwise `used >= included` → **reached**, `used >= 0.8 × included` → **warning**, else `ok`. The bar percent is `round(used / included × 100)`.
+- Orders and riders notices need `plan` (not `null`). They are information: **never block anything** because of a limit.
+- The month change gives a new `period_start`, so the limit notices come back each month.
+
+### Errors
+
+`company_billing()`, `request_plan_change()` and `cancel_plan_change_request()` raise **`not_authorized`** (code `42501`) for riders and users
+without a company. `request_plan_change()` also raises `invalid_interval` (anything but `month` or `year`), `plan_unavailable` (unknown, not sold
+or private plan) and `request_already_open` (one open request per company; cancel it first). It does **not** check the access mode, so the admin of a
+`read_only` company can still ask for a plan: that is how a cancelled company comes back. `cancel_plan_change_request()` returns `true` if a request was open.
+
 ## Prices on the landing page
 
 The landing page reads its plans from the database, so **a price changed in the console appears on the site within minutes**,

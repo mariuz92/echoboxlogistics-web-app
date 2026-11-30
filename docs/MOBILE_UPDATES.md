@@ -37,7 +37,8 @@ Re-check the mode when the app comes to the foreground and after a `company_acce
 
 ## 2. Subscription screen and notices (company admins only)
 
-Full steps and the JSON fields are in [BILLING.md](BILLING.md#mobile-app). Short version:
+Full steps are in [BILLING.md](BILLING.md#mobile-app). The **exact JSON shape** (types, nullability, a real example) and the **notice rules with their ids** are in
+[BILLING.md → Exact shape of `company_billing()`](BILLING.md#exact-shape-of-company_billing-for-the-mobile-data-model): parse from that, no guessing. Short version:
 
 - `company_billing()` (admins only; a rider gets `not_authorized`, 42501) returns the access mode, subscription, plan, usage,
   estimate, public plans, invoices and the open request. Show: plan, state (`trial`, `active`, `past_due`, `expired`, `cancelled`),
