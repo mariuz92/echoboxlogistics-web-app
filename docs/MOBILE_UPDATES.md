@@ -15,7 +15,8 @@ is reading new fields and calling new functions: no new backend per feature. App
 | 7 | Decision dashboard | `20261123000000_dashboard_insights.sql` (already applied) | optional | admins, if the app shows a dashboard |
 
 Migrations to apply on the server, in order: `20261127000000`, `20261128000000` (landing prices, nothing for mobile), `20261129000000`
-(invoice drafts, nothing for mobile), `20261130000000`, `20261201000000`, `20261202000000`. Section 6b and 6c of [DEPLOYMENT.md](DEPLOYMENT.md).
+(invoice drafts, nothing for mobile), `20261130000000`, `20261201000000`, `20261202000000`, `20261203000000` (the guide's tracking page, see
+"Nothing to do in the app" below) and `20261204000000` (a dashboard fix, nothing for mobile). Sections 6b, 6c and 6d of [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 
@@ -130,6 +131,20 @@ The messages carry no times or places (lock screen). Order messages carry `order
 
 The web dashboard uses `get_dashboard_insights(p_month)`. The old `get_dashboard_stats` still exists, so the current build keeps working.
 Move to the new one when the app gets a dashboard; response shape in [API.md](API.md).
+
+## Nothing to do in the app, but good to know
+
+These changed on the server and the web app; the app needs no work for them.
+
+- **The guide's tracking page** ([GUIDE_TRACKING.md](GUIDE_TRACKING.md)): the guide follows their order from a private link (the booking page, or
+  `/track/<token>`), sees the steps, and the assigned rider's first name and phone with Call and WhatsApp. It is a web page reached from a link:
+  the app is not involved, and there is no map and no rider position anywhere.
+- **New fields**, which the app can ignore (a model that rejects unknown fields must tolerate them): `orders.tracking_token` (the guide's private link
+  token) and `tenants.guide_sees_rider` (whether guides see the assigned rider). An admin screen in the app could show or send the guide's link
+  (`https://<web app>/track/<orders.tracking_token>`, or `admin_regenerate_tracking_token(order)` for a new one), but nothing requires it.
+- **`create_public_order(...)` now returns the tracking token** (text) instead of the order id. It matters only if the app calls it (the public booking
+  form does; the app normally does not).
+- Shift **publishing, planning, auto-fill and the hours report** are admin tools on the web; invoice drafts and the landing prices are server and web only.
 
 ## Release checklist
 
