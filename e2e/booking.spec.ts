@@ -126,7 +126,7 @@ test.describe("public booking form (no login)", () => {
     await page.goto("/settings");
     await expect(page.locator(`input[value$="/book/${SLUG}"]`)).toBeVisible();
 
-    const toggle = page.getByRole("switch");
+    const toggle = page.locator("#public_booking_enabled"); // the online bookings switch (Settings has others)
     await toggle.click();
     await page.getByRole("button", { name: "Salva modifiche" }).click();
     await expect(page.getByText("Impostazioni salvate")).toBeVisible();

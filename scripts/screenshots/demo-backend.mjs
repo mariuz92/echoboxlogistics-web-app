@@ -202,6 +202,8 @@ export async function installDemoBackend(page, db, { asUserId, log = false } = {
     bootstrap_profile: () => user,
     get_channel_board: (body) => (isAdmin ? channelBoard(db, body.p_from, body.p_to) : []),
     get_rider_hours: (body) => riderHours(db, body.p_from, body.p_to),
+    // guide tracking (only present when the demo data has it)
+    get_order_tracking: (body) => db.tracking?.[body.p_token] ?? null,
     get_dashboard_insights: (body) => dashboardInsights(db, (body.p_month ?? "").slice(0, 7)),
     get_public_tenant: () => [
       { name: db.tenant.name, slug: db.tenant.slug, timezone: db.tenant.timezone, accepting_bookings: true },

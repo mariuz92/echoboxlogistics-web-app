@@ -17,6 +17,7 @@ interface CompanyForm {
   description?: string;
   timezone: string;
   public_booking_enabled: boolean;
+  guide_sees_rider: boolean;
 }
 
 const FALLBACK_ZONES = ["Europe/Rome", "Europe/London", "Europe/Paris", "Europe/Madrid", "Europe/Berlin", "Europe/Lisbon", "Europe/Athens"];
@@ -49,6 +50,7 @@ function CompanySettings() {
         description: values.description?.trim() || null,
         timezone: values.timezone,
         public_booking_enabled: values.public_booking_enabled,
+        guide_sees_rider: values.guide_sees_rider,
       });
       await refresh();
       void message.success(t("Impostazioni salvate"));
@@ -83,6 +85,7 @@ function CompanySettings() {
                 description: tenant.description ?? "",
                 timezone: tenant.timezone,
                 public_booking_enabled: tenant.public_booking_enabled,
+                guide_sees_rider: tenant.guide_sees_rider,
               }}
             >
               <Form.Item
@@ -111,6 +114,14 @@ function CompanySettings() {
                 <Switch checkedChildren={t("Attive")} unCheckedChildren={t("Disattivate")} />
               </Form.Item>
 
+              <Form.Item
+                label={t("La guida vede il rider")}
+                name="guide_sees_rider"
+                valuePropName="checked"
+                extra={t("Nella pagina dell’ordine la guida vede il nome del rider assegnato e il suo numero, per chiamarlo o scrivergli su WhatsApp.")}
+              >
+                <Switch checkedChildren={t("Sì")} unCheckedChildren={t("No")} />
+              </Form.Item>
               <Button type="primary" htmlType="submit" loading={saving}>
                 {t("Salva modifiche")}
               </Button>
