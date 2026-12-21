@@ -140,6 +140,18 @@ The script starts Vite and answers the app's Supabase calls from `scripts/screen
 browser, so no database is needed and no real data can end up in a picture. The clock is frozen at 10:25 Rome time
 of the current day (`DEMO_NOW=2026-05-14T08:25:00Z` to pick another moment). WebP copies need ImageMagick (`convert`).
 
+### Google Play pictures
+
+`node scripts/screenshots/play-store.mjs` makes the store graphics from the same demo data (Italian and English):
+phone (1080 x 1920), 7-inch and 10-inch tablet (1920 x 1080 and 2560 x 1440) and the 1024 x 500 feature graphic, into
+`dist-play/` (ignored by git). The pictures show the app screen at large size under a short headline. By default the
+screens are the web app in a phone or tablet window; Play expects pictures of the app people download, so for the
+listing use **real screenshots of the mobile app**: put them in a folder, named like the pictures (`rider.png`,
+`ordersPhone.png`, `tracking.png`, `channels.png`, `myShifts.png`, `booking.png`; tablets `orders.png`, `week.png`,
+`timeline.png`, `autofill.png`, `pickups.png`, `dashboardTablet.png`), optionally one folder per language (`it/`, `en/`),
+and run `MOBILE_DIR=path/to/folder node scripts/screenshots/play-store.mjs`. A file found there replaces the web capture
+of the same name. Leave out the pictures of features the store app does not have yet.
+
 ## Dependency audit
 
 `npm run audit:prod` (runtime dependencies) reports **0 vulnerabilities**. A plain `npm audit` currently also

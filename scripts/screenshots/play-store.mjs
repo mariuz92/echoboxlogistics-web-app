@@ -3,6 +3,7 @@
 //   node scripts/screenshots/play-store.mjs            # Italian + English, all sizes
 //   node scripts/screenshots/play-store.mjs it         # only Italian
 //   RAW_ONLY=1 node scripts/screenshots/play-store.mjs # only the plain app screenshots (to check them)
+//   MOBILE_DIR=~/mobile-shots node scripts/screenshots/play-store.mjs   # use real screenshots of the mobile app
 //
 // Output (default dist-play/<lang>/):
 //   phone/          1080 x 1920   (9:16)  2-8 screenshots
@@ -10,7 +11,13 @@
 //   tablet-10/      2560 x 1440   (16:9)  up to 8
 //   feature-graphic.png  1024 x 500
 //
-// Each picture is the app screen, tilted a little, under a big headline on brand blue. The app screens are the web app in a phone or
+// Real screenshots of the mobile app: put PNG files in MOBILE_DIR, named like the pictures below
+// (rider.png, ordersPhone.png, tracking.png, channels.png, myShifts.png, booking.png for the phone;
+// orders.png, week.png, timeline.png, autofill.png, pickups.png, dashboardTablet.png for tablets),
+// optionally in a folder per language (MOBILE_DIR/it/rider.png). A file found there replaces the web
+// capture of the same name; everything else keeps the layout and the headlines.
+//
+// Each picture is the app screen at large size under a short headline on brand blue. The app screens are the web app in a phone or
 // tablet window: if the store app looks different, take the same pictures from it and keep this layout.
 
 import { spawn } from "node:child_process";
@@ -28,6 +35,10 @@ const PORT = Number(process.env.SCREENSHOT_PORT ?? 5199);
 const BASE = process.env.SCREENSHOT_BASE ?? `http://localhost:${PORT}`;
 const langs = (process.argv[2] ?? "it,en").split(",").map((l) => l.trim()).filter(Boolean);
 const RAW_ONLY = Boolean(process.env.RAW_ONLY);
+const MOBILE_DIR = process.env.MOBILE_DIR ? resolve(process.env.MOBILE_DIR.replace(/^~/, process.env.HOME ?? "~")) : null;
+/** A real screenshot of the mobile app for this picture, if one was provided. */
+const mobileShot = (lang, key) =>
+  MOBILE_DIR ? [join(MOBILE_DIR, lang, `${key}.png`), join(MOBILE_DIR, `${key}.png`)].find((f) => existsSync(f)) : undefined;
 
 function demoNow() {
   if (process.env.DEMO_NOW) return new Date(process.env.DEMO_NOW);
@@ -186,6 +197,12 @@ async function waitForServer() {
 async function captureRaw(browser, lang) {
   const done = {};
   for (const s of screens) {
+    const real = mobileShot(lang, s.key);
+    if (real) {
+      done[s.key] = real;
+      console.log(`  ✓ ${lang} ${s.key} (mobile app capture)`);
+      continue;
+    }
     const base = s.dev === "phone" ? phoneCtx : tabletCtx;
     const context = await browser.newContext({ ...base, locale: lang === "en" ? "en-GB" : "it-IT", timezoneId: "Europe/Rome", reducedMotion: "reduce" });
     await context.addInitScript((l) => { try { localStorage.setItem("echobox-app-lang", l); } catch { /* ignore */ } }, lang);
@@ -212,7 +229,8 @@ async function captureRaw(browser, lang) {
 }
 
 // --- the layout -------------------------------------------------------------------
-// Brand blue, a big bold headline, and the real screen tilted a little and cropped by the edge.
+// Play wants the pictures to show the app: the real screen fills most of each one, straight and
+// uncropped but for its bottom edge. The headline is a single short line on brand blue.
 
 const BLUE = "#1d5fa8";
 const FRAME = "#0f2f55";
@@ -225,55 +243,50 @@ const CSS = `
 html,body{width:100%;height:100%;overflow:hidden;font-family:"Inter","Inter Variable",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .canvas{position:relative;overflow:hidden;background:${BLUE};color:#fff}
 .copy{position:absolute}
-h1{font-weight:900;letter-spacing:-.035em;line-height:1;text-wrap:balance}
+h1{font-weight:900;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
 .sub{color:#d6e8fb;font-weight:500;line-height:1.35;text-wrap:pretty}
-.dev{position:absolute;overflow:hidden;background:#fff;box-shadow:0 0 0 8px ${FRAME};transform-origin:0 0}
+.dev{position:absolute;overflow:hidden;background:#fff;box-shadow:0 0 0 6px ${FRAME}}
 .dev img{width:100%;display:block}
 `;
 
-// The screen starts a little under the text, whatever the number of lines.
+// The screen starts just under the headline, whatever the number of lines.
 const place = (gap) => `<script>
 const c = document.getElementById("c").getBoundingClientRect();
 document.getElementById("d").style.top = Math.round(c.bottom + ${gap}) + "px";
 </script>`;
 
 /** Phone picture, laid out in 540 x 960 CSS pixels (shown at 2x = 1080 x 1920). */
-function phoneHtml(img, [title, sub]) {
+function phoneHtml(img, [title]) {
   const body = `
     <div class="canvas" style="width:540px;height:960px">
-      <div class="copy" id="c" style="left:36px;right:36px;top:48px">
-        <h1 style="font-size:56px">${esc(title)}</h1>
-        <p class="sub" style="font-size:19px;margin-top:18px">${esc(sub)}</p>
-      </div>
-      <div class="dev" id="d" style="left:96px;width:430px;border-radius:30px 30px 0 0;transform:rotate(-4deg)"><img src="${dataUri(img)}"></div>
-    </div>${place(46)}`;
+      <div class="copy" id="c" style="left:30px;right:30px;top:34px"><h1 style="font-size:34px">${esc(title)}</h1></div>
+      <div class="dev" id="d" style="left:30px;width:480px;border-radius:26px 26px 0 0"><img src="${dataUri(img)}"></div>
+    </div>${place(24)}`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
 
 /** Tablet picture, laid out in 1280 x 720 CSS pixels (2x = 2560 x 1440, 1.5x = 1920 x 1080). */
-function tabletHtml(img, [title, sub]) {
+function tabletHtml(img, [title]) {
   const body = `
     <div class="canvas" style="width:1280px;height:720px">
-      <div class="copy" id="c" style="left:64px;right:64px;top:46px">
-        <h1 style="font-size:58px">${esc(title)}</h1>
-        <p class="sub" style="font-size:22px;margin-top:16px">${esc(sub)}</p>
-      </div>
-      <div class="dev" id="d" style="left:150px;width:1060px;border-radius:16px 16px 0 0;transform:rotate(-2deg)"><img src="${dataUri(img)}"></div>
-    </div>${place(44)}`;
+      <div class="copy" id="c" style="left:50px;right:50px;top:24px"><h1 style="font-size:38px">${esc(title)}</h1></div>
+      <div class="dev" id="d" style="left:50px;width:1180px;border-radius:14px 14px 0 0"><img src="${dataUri(img)}"></div>
+    </div>${place(18)}`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
 
-/** Feature graphic, 1024 x 500: the logo and one line on the left, a phone cropped by the bottom edge on the right. */
-function featureHtml(phoneImg, _tabletImg, [title, sub]) {
+/** Feature graphic, 1024 x 500: the logo and one line on the left, the app on a tablet and a phone on the right. */
+function featureHtml(phoneImg, tabletImg, [title, sub]) {
   const logo = dataUri(join(root, "public/brand/echobox-logo-on-dark.svg"), "image/svg+xml");
   const body = `
     <div class="canvas" style="width:1024px;height:500px">
-      <div class="copy" style="left:56px;top:104px;width:440px">
-        <img src="${logo}" style="width:190px;display:block">
-        <h1 style="font-size:40px;margin-top:34px;line-height:1.03">${esc(title)}</h1>
-        <p class="sub" style="font-size:17px;margin-top:16px">${esc(sub)}</p>
+      <div class="copy" style="left:48px;top:84px;width:330px">
+        <img src="${logo}" style="width:170px;display:block">
+        <h1 style="font-size:31px;margin-top:30px">${esc(title)}</h1>
+        <p class="sub" style="font-size:15px;margin-top:14px">${esc(sub)}</p>
       </div>
-      <div class="dev" style="left:630px;top:84px;width:310px;border-radius:26px 26px 0 0;transform:rotate(-4deg)"><img src="${dataUri(phoneImg)}"></div>
+      <div class="dev" style="left:410px;top:52px;width:560px;border-radius:12px"><img src="${dataUri(tabletImg)}"></div>
+      <div class="dev" style="left:790px;top:190px;width:200px;border-radius:22px 22px 0 0;box-shadow:0 0 0 6px ${FRAME},0 0 0 12px ${BLUE}"><img src="${dataUri(phoneImg)}"></div>
     </div>`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
