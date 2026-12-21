@@ -39,3 +39,4 @@ dist-landing
 
 # Operator console output
 /dist-console
+/dist-play

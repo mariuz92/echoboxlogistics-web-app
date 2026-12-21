@@ -6,6 +6,8 @@
 // way the SQL does it (rider_activity, get_channel_board, get_dashboard_stats).
 // Everything here is invented: names, phone numbers and e-mail addresses are fake.
 
+import { createHash } from "node:crypto";
+
 export const TZ = "Europe/Rome";
 
 // --- tiny deterministic PRNG ---------------------------------------------------
@@ -450,6 +452,7 @@ function buildDemoData(now) {
   for (const o of orders) {
     o.delivery_rider = o.delivery_rider_id ? { id: o.delivery_rider_id, full_name: byId[o.delivery_rider_id].full_name } : null;
     o.pickup_rider = o.pickup_rider_id ? { id: o.pickup_rider_id, full_name: byId[o.pickup_rider_id].full_name } : null;
+    o.tracking_token = createHash("md5").update(o.id).digest("hex");
   }
 
   // Audit trail (shown in the order drawer), as written by private.orders_audit().
@@ -504,7 +507,98 @@ function buildDemoData(now) {
     if (reached >= 6) step(6, pAt + 5 * 60e3, o.pickup_rider_id);
   }
 
-  return { now, tenant, profiles, guides, orders, order_events, invitations: [] };
+  // --- rider shifts: this week's plan, availability and needs ---------------------
+  const uid = (kind, n) => `${kind}000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const monday = -(ISO_DOW[today.weekday] - 1);
+  const at = (day, h) => dayAt(monday + day, Math.floor(h), Math.round((h % 1) * 60));
+  // [day (0 = Monday), rider, from, to]
+  const plan = [
+    [0, P.Luca, 8, 14], [0, P.Marco, 8, 14], [0, P.Sara, 13, 19], [0, P.Davide, 14, 20],
+    [1, P.Luca, 8, 14], [1, P.Sara, 8, 14], [1, P.Davide, 13, 19], [1, P.Marco, 14, 20],
+    [2, P.Marco, 8, 14], [2, P.Sara, 8, 14], [2, P.Davide, 13, 19], [2, P.Luca, 14, 20],
+    [3, P.Luca, 8, 14], [3, P.Marco, 8, 14], [3, P.Davide, 13, 19],
+    [4, P.Sara, 8, 14], [4, P.Luca, 13, 19], [4, P.Marco, 14, 20], [4, P.Davide, 14, 20],
+    [5, P.Luca, 7, 13], [5, P.Marco, 8, 14], [5, P.Sara, 8, 14], [5, P.Davide, 12, 18], [5, P.Elena, 13, 19],
+    [6, P.Sara, 9, 15],
+  ];
+  const published = iso(dayAt(-1, 17, 30));
+  const rider_shifts = plan.map(([day, p, from, to], i) => {
+    // one shift was shortened after it was planned
+    const adjusted = i === 6;
+    return {
+      id: uid("f1", i + 1),
+      tenant_id: TENANT_ID,
+      rider_id: p.id,
+      start_at: iso(at(day, from)),
+      end_at: iso(at(day, adjusted ? to - 1 : to)),
+      planned_start_at: iso(at(day, from)),
+      planned_end_at: iso(at(day, to)),
+      note: "",
+      published_at: published,
+      created_by: P.Giulia.id,
+      updated_by: adjusted ? P.Giulia.id : null,
+      created_at: iso(dayAt(-2, 16, 0)),
+      updated_at: iso(dayAt(-1, 17, 30)),
+    };
+  });
+  // availability: the shift's hours (a little wider), plus a few offers nobody has used yet
+  const offers = [[3, P.Sara, 13, 20], [4, P.Marco, 8, 15], [6, P.Davide, 9, 15]];
+  const rider_availability = [...plan.map(([d, p, from, to]) => [d, p, from - 1, to + 1]), ...offers].map(([day, p, from, to], i) => ({
+    id: uid("f2", i + 1),
+    tenant_id: TENANT_ID,
+    rider_id: p.id,
+    start_at: iso(at(day, from)),
+    end_at: iso(at(day, to)),
+    created_at: iso(dayAt(-5, 12, 0)),
+    updated_at: iso(dayAt(-5, 12, 0)),
+  }));
+  const shift_needs = [];
+  for (let day = 0; day < 7; day++) {
+    const windows = [[8, 14, day === 5 ? 3 : 2]];
+    if (day < 6) windows.push([14, 18, 2]);
+    for (const [from, to, n] of windows) {
+      shift_needs.push({
+        id: uid("f3", shift_needs.length + 1),
+        tenant_id: TENANT_ID,
+        start_at: iso(at(day, from)),
+        end_at: iso(at(day, to)),
+        riders_needed: n,
+        created_at: iso(dayAt(-6, 10, 0)),
+        updated_at: iso(dayAt(-6, 10, 0)),
+      });
+    }
+  }
+
+  // --- the page a guide opens from the tracking link ------------------------------
+  const TRACKING_TOKEN = "a1b2c3d4e5f60718293a4b5c6d7e8f90";
+  const tracking = {
+    [TRACKING_TOKEN]: {
+      company: tenant.name,
+      slug: tenant.slug,
+      timezone: TZ,
+      status: "out_for_delivery",
+      guide_name: "Chiara Lombardi",
+      radios_count: 25,
+      radio_channel: 18,
+      delivery_at: iso(dayAt(0, 11, 30)),
+      delivery_address: "Piazza Navona, Roma",
+      delivered_at: null,
+      pickup_at: iso(dayAt(0, 17, 0)),
+      pickup_address: "Piazza Navona, Roma",
+      picked_up_at: null,
+      rider: { name: "Luca", phone: P.Luca.phone, leg: "delivery" },
+      events: [
+        { status: "received", at: iso(dayAt(-3, 15, 10)) },
+        { status: "delivery_assigned", at: iso(dayAt(0, 8, 40)) },
+        { status: "out_for_delivery", at: iso(dayAt(0, 10, 12)) },
+      ],
+    },
+  };
+
+  return {
+    now, tenant, profiles, guides, orders, order_events, invitations: [],
+    rider_shifts, rider_availability, rider_shift_events: [], shift_needs, tracking, trackingToken: TRACKING_TOKEN,
+  };
 }
 
 // --- derived data (mirrors the SQL) --------------------------------------------
