@@ -10,8 +10,7 @@
 //   tablet-10/      2560 x 1440   (16:9)  up to 8
 //   feature-graphic.png  1024 x 500
 //
-// Each picture is a screenshot of the app in a device frame, with a short headline and a background
-// in the flat brand colour. The app screens are the web app in a phone or
+// Each picture is the app screen at full size under a slim caption bar. The app screens are the web app in a phone or
 // tablet window: if the store app looks different, take the same pictures from it and keep this layout.
 
 import { spawn } from "node:child_process";
@@ -213,93 +212,53 @@ async function captureRaw(browser, lang) {
 }
 
 // --- the layout -------------------------------------------------------------------
+// The real screen at full size under a slim brand-coloured caption bar. No frames, no decoration.
 
-const BRAND = { navy: "#172423", wave: "#bcd9f5", coral: "#ef6f61" };
-
-// Three flat brand colours, used in turn. No gradients, no glow.
-const THEMES = {
-  navy: { bg: BRAND.navy, title: "#ffffff", sub: BRAND.wave, circle: "#223532", shadow: "0 0 0 1px rgba(255,255,255,.16)" },
-  wave: { bg: BRAND.wave, title: BRAND.navy, sub: "#2f4a52", circle: "#d9e9f9", shadow: "0 0 0 1px rgba(23,36,35,.25),0 22px 44px rgba(23,36,35,.22)" },
-  coral: { bg: BRAND.coral, title: BRAND.navy, sub: "rgba(23,36,35,.82)", circle: "#f4897d", shadow: "0 0 0 1px rgba(23,36,35,.3),0 22px 44px rgba(23,36,35,.25)" },
-};
-const ORDER = ["navy", "wave", "navy", "coral", "wave", "navy"];
-const themeAt = (i) => THEMES[ORDER[i % ORDER.length]];
+const NAVY = "#172423";
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const dataUri = (file, type = "image/png") => `data:${type};base64,${readFileSync(file).toString("base64")}`;
-const MARK = dataUri(join(root, "public/brand/echobox-mark-square.svg"), "image/svg+xml");
 
 const CSS = `
 *{box-sizing:border-box;margin:0}
 html,body{width:100%;height:100%;overflow:hidden;font-family:"Inter","Inter Variable",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.canvas{position:relative;overflow:hidden}
-.disc{position:absolute;border-radius:50%}
-.mark{position:absolute;display:block}
-.copy{position:absolute}
-h1{font-weight:800;letter-spacing:-.025em;line-height:1.06;text-wrap:pretty}
-.sub{font-weight:500;line-height:1.35;text-wrap:pretty}
-.frame{position:absolute;background:#0a0f0e}
-.frame .screen{width:100%;display:block;background:#fff}
-.frame.phone{border-radius:46px;padding:10px}
-.frame.phone .screen{border-radius:37px 37px 0 0}
-.frame.tablet{border-radius:24px;padding:9px}
-.frame.tablet .screen{border-radius:16px 16px 0 0}
+.canvas{position:relative;overflow:hidden;background:${NAVY};color:#fff}
+.bar{display:flex;align-items:center}
+h1{font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.shot{display:block;object-fit:cover;object-position:top}
 `;
 
 /** Phone picture, laid out in 540 x 960 CSS pixels (shown at 2x = 1080 x 1920). */
-function phoneHtml(img, [title, sub], i) {
-  const W = 540, H = 960, t = themeAt(i);
+function phoneHtml(img, [title]) {
   const body = `
-    <div class="canvas" style="width:${W}px;height:${H}px;background:${t.bg}">
-      <div class="disc" style="background:${t.circle};width:600px;height:600px;left:170px;top:330px"></div>
-      <img class="mark" src="${MARK}" style="left:40px;top:40px;width:38px;height:38px;border-radius:9px">
-      <div class="copy" style="left:40px;right:40px;top:104px">
-        <h1 style="font-size:46px;color:${t.title}">${esc(title)}</h1>
-        <p class="sub" style="font-size:20px;margin-top:14px;color:${t.sub}">${esc(sub)}</p>
-      </div>
-      <div class="frame phone" style="left:50%;transform:translateX(-50%);top:322px;width:420px;box-shadow:${t.shadow}">
-        <img class="screen" src="${dataUri(img)}">
-      </div>
+    <div class="canvas" style="width:540px;height:960px">
+      <div class="bar" style="height:88px;padding:0 32px"><h1 style="font-size:24px">${esc(title)}</h1></div>
+      <img class="shot" src="${dataUri(img)}" style="width:540px;height:872px">
     </div>`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
 
 /** Tablet picture, laid out in 1280 x 720 CSS pixels (2x = 2560 x 1440, 1.5x = 1920 x 1080). */
-function tabletHtml(img, [title, sub], i) {
-  const W = 1280, H = 720, t = themeAt(i);
+function tabletHtml(img, [title]) {
   const body = `
-    <div class="canvas" style="width:${W}px;height:${H}px;background:${t.bg}">
-      <div class="disc" style="background:${t.circle};width:560px;height:560px;left:-170px;top:250px"></div>
-      <img class="mark" src="${MARK}" style="left:60px;top:48px;width:40px;height:40px;border-radius:10px">
-      <div class="copy" style="left:60px;right:60px;top:106px">
-        <h1 style="font-size:46px;color:${t.title}">${esc(title)}</h1>
-        <p class="sub" style="font-size:21px;margin-top:10px;color:${t.sub}">${esc(sub)}</p>
-      </div>
-      <div class="frame tablet" style="left:228px;top:226px;width:992px;box-shadow:${t.shadow}">
-        <img class="screen" src="${dataUri(img)}">
-      </div>
+    <div class="canvas" style="width:1280px;height:720px">
+      <div class="bar" style="height:72px;padding:0 40px"><h1 style="font-size:28px">${esc(title)}</h1></div>
+      <img class="shot" src="${dataUri(img)}" style="width:1280px;height:648px">
     </div>`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
 
-/** Feature graphic, 1024 x 500: the logo, one line, the app on a tablet and a phone. */
-function featureHtml(phoneImg, tabletImg, [title, sub]) {
-  const W = 1024, H = 500, t = THEMES.navy;
+/** Feature graphic, 1024 x 500: the logo and one line on the left, the app on the right. */
+function featureHtml(_phoneImg, tabletImg, [title, sub]) {
   const logo = dataUri(join(root, "public/brand/echobox-logo-on-dark.svg"), "image/svg+xml");
   const body = `
-    <div class="canvas" style="width:${W}px;height:${H}px;background:${t.bg}">
-      <div class="disc" style="background:${t.circle};width:520px;height:520px;left:560px;top:90px"></div>
-      <div class="copy" style="left:56px;top:68px;width:430px">
+    <div class="canvas" style="width:1024px;height:500px">
+      <div style="position:absolute;left:56px;top:70px;width:350px">
         <img src="${logo}" style="width:200px;display:block">
-        <h1 style="font-size:36px;margin-top:38px;color:${t.title}">${esc(title)}</h1>
-        <p class="sub" style="font-size:17px;margin-top:14px;color:${t.sub}">${esc(sub)}</p>
+        <h1 style="font-size:34px;margin-top:40px;line-height:1.12">${esc(title)}</h1>
+        <p style="font-size:17px;margin-top:14px;line-height:1.35;color:#bcd9f5">${esc(sub)}</p>
       </div>
-      <div class="frame tablet" style="left:500px;top:120px;width:420px;border-radius:18px;padding:6px;box-shadow:${t.shadow}">
-        <img class="screen" src="${dataUri(tabletImg)}" style="border-radius:12px 12px 0 0">
-      </div>
-      <div class="frame phone" style="left:800px;top:180px;width:170px;border-radius:26px;padding:6px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 8px ${t.circle}">
-        <img class="screen" src="${dataUri(phoneImg)}" style="border-radius:20px 20px 0 0">
-      </div>
+      <img class="shot" src="${dataUri(tabletImg)}" style="position:absolute;left:440px;top:100px;width:640px;height:400px;border-radius:12px 0 0 0">
     </div>`;
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${body}`;
 }
@@ -339,13 +298,13 @@ async function main() {
       let n = 0;
       for (const key of SETS.phone.filter((k) => raw[k])) {
         n++;
-        await render(browser, phoneHtml(raw[key], t[key], n - 1), { width: 540, height: 960 }, 2, join(out, "phone", `${String(n).padStart(2, "0")}-${key}.png`));
+        await render(browser, phoneHtml(raw[key], t[key]), { width: 540, height: 960 }, 2, join(out, "phone", `${String(n).padStart(2, "0")}-${key}.png`));
       }
       n = 0;
       for (const key of SETS.tablet.filter((k) => raw[k])) {
         n++;
         const head = screens.find((s) => s.key === key).head ?? key;
-        const html = tabletHtml(raw[key], t[head], n - 1);
+        const html = tabletHtml(raw[key], t[head]);
         const name = `${String(n).padStart(2, "0")}-${key}.png`;
         await render(browser, html, { width: 1280, height: 720 }, 1.5, join(out, "tablet-7", name));
         await render(browser, html, { width: 1280, height: 720 }, 2, join(out, "tablet-10", name));
