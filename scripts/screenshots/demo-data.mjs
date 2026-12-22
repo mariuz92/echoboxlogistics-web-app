@@ -137,12 +137,12 @@ function buildDemoData(now) {
 
   const people = [
     // [n, full name, email, phone, roles]
-    [1, "Giulia Ferri", "giulia.ferri@auroratours-roma.it", "+39 347 218 4410", ["admin"]],
-    [2, "Luca Bianchi", "luca.bianchi@auroratours-roma.it", "+39 333 905 1287", ["rider"]],
-    [3, "Marco De Santis", "marco.desantis@auroratours-roma.it", "+39 349 612 0733", ["rider"]],
-    [4, "Sara Conti", "sara.conti@auroratours-roma.it", "+39 320 447 9152", ["rider"]],
-    [5, "Davide Rinaldi", "davide.rinaldi@auroratours-roma.it", "+39 338 760 2246", ["rider"]],
-    [6, "Elena Marchetti", "elena.marchetti@auroratours-roma.it", "+39 345 118 6630", ["admin", "rider"]],
+    [1, "Giulia Ferri", "giulia.ferri@auroratours.example", "+39 000 000 0001", ["admin"]],
+    [2, "Luca Bianchi", "luca.bianchi@auroratours.example", "+39 000 000 0002", ["rider"]],
+    [3, "Marco De Santis", "marco.desantis@auroratours.example", "+39 000 000 0003", ["rider"]],
+    [4, "Sara Conti", "sara.conti@auroratours.example", "+39 000 000 0004", ["rider"]],
+    [5, "Davide Rinaldi", "davide.rinaldi@auroratours.example", "+39 000 000 0005", ["rider"]],
+    [6, "Elena Marchetti", "elena.marchetti@auroratours.example", "+39 000 000 0006", ["admin", "rider"]],
   ];
   const profiles = people.map(([n, full_name, email, phone, roles]) => ({
     id: id("profile", n),
@@ -161,26 +161,26 @@ function buildDemoData(now) {
   const riders = [P.Luca, P.Marco, P.Sara, P.Davide];
 
   const guideNames = [
-    ["Francesca Romano", "+39 333 120 4587"],
-    ["Alessandro Greco", "+39 347 662 0918"],
-    ["Chiara Lombardi", "+39 328 415 7720"],
-    ["Matteo Colombo", "+39 339 078 3341"],
-    ["Valentina Esposito", "+39 340 927 1165"],
-    ["Paolo Ricci", "+39 335 284 6609"],
-    ["Martina Galli", "+39 346 551 2093"],
-    ["Stefano Moretti", "+39 331 740 8852"],
-    ["Laura Barbieri", "+39 329 368 1470"],
-    ["Andrea Fontana", "+39 348 913 5528"],
-    ["Federica Caruso", "+39 334 205 7716"],
-    ["Simone Gallo", "+39 342 677 3049"],
-    ["Ilaria Testa", "+39 327 481 9935"],
-    ["Giorgio Villa", "+39 336 159 2284"],
-    ["Beatrice Serra", "+39 351 803 4467"],
-    ["Nicola Pellegrini", "+39 344 726 0158"],
-    ["Anna Cattaneo", "+39 380 344 6912"],
-    ["Emma Schneider", "+49 151 2384 7720"],
-    ["Claire Dubois", "+33 6 12 48 93 57"],
-    ["James Whitfield", "+44 7700 914 562"],
+    ["Francesca Romano", "+39 000 000 0007"],
+    ["Alessandro Greco", "+39 000 000 0008"],
+    ["Chiara Lombardi", "+39 000 000 0009"],
+    ["Matteo Colombo", "+39 000 000 0010"],
+    ["Valentina Esposito", "+39 000 000 0011"],
+    ["Paolo Ricci", "+39 000 000 0012"],
+    ["Martina Galli", "+39 000 000 0013"],
+    ["Stefano Moretti", "+39 000 000 0014"],
+    ["Laura Barbieri", "+39 000 000 0015"],
+    ["Andrea Fontana", "+39 000 000 0016"],
+    ["Federica Caruso", "+39 000 000 0017"],
+    ["Simone Gallo", "+39 000 000 0018"],
+    ["Ilaria Testa", "+39 000 000 0019"],
+    ["Giorgio Villa", "+39 000 000 0020"],
+    ["Beatrice Serra", "+39 000 000 0021"],
+    ["Nicola Pellegrini", "+39 000 000 0022"],
+    ["Anna Cattaneo", "+39 000 000 0023"],
+    ["Emma Schneider", "+49 000 000 0024"],
+    ["Claire Dubois", "+33 000 000 0025"],
+    ["James Whitfield", "+44 000 000 0026"],
   ];
   const guides = guideNames.map(([full_name, phone], i) => {
     const local = full_name.toLowerCase().replace(/[^a-z ]/g, "").replace(" ", ".");
@@ -216,8 +216,8 @@ function buildDemoData(now) {
     "Piazza di S. Giovanni in Laterano, 4, Roma",
     "Scavi di Ostia Antica, Viale dei Romagnoli 717, Roma",
     "Terminal Crociere, Porto di Civitavecchia",
-    "Via Nazionale, 7, Roma (hotel)",
-    "Via Veneto, 125, Roma (hotel)",
+    "Piazza Barberini, Roma (hotel)",
+    "Piazza della Repubblica, Roma (hotel)",
   ];
   const notesPool = [
     "Consegnare al capogruppo all'ingresso",
@@ -365,7 +365,7 @@ function buildDemoData(now) {
     radios: 19,
     where: "Via del Circo Massimo, Roma",
     pickup: dayAt(-1, 18, 30),
-    pickupWhere: "Via Veneto, 125, Roma (hotel)",
+    pickupWhere: "Piazza della Repubblica, Roma (hotel)",
     status: "awaiting_pickup",
     channel: 25,
     deliveryRider: P.Sara,
@@ -403,13 +403,13 @@ function buildDemoData(now) {
   add({ delivery: T(15, 0), guide: G("Simone"), radios: 12, where: "Piazza di Santa Maria in Trastevere, Roma",
     pickup: T(18, 30), status: "received", channel: 21, source: "public_form", notes: null });
   add({ delivery: T(16, 30), guide: G("Martina"), radios: 30, where: "Stazione Termini, Piazza dei Cinquecento, Roma",
-    pickup: dayAt(1, 10, 0), pickupWhere: "Via Nazionale, 7, Roma (hotel)", status: "delivery_assigned", channel: 22,
+    pickup: dayAt(1, 10, 0), pickupWhere: "Piazza Barberini, Roma (hotel)", status: "delivery_assigned", channel: 22,
     deliveryRider: P.Luca, notes: "Lasciare le radio alla reception dell'hotel", source: "dashboard" });
   add({ delivery: T(11, 0), guide: G("Stefano"), radios: 16, where: "Piazza di Spagna, Roma",
     pickup: T(14, 0), status: "cancelled", channel: null, notes: "Tour annullato per sciopero dei trasporti", source: "dashboard" });
   // yesterday's tour, radios being collected right now
   add({ delivery: dayAt(-1, 15, 0), guide: G("Andrea"), radios: 26, where: "Piazza di S. Giovanni in Laterano, 4, Roma",
-    pickup: T(10, 15), pickupWhere: "Via Nazionale, 7, Roma (hotel)", status: "out_for_pickup", channel: 3,
+    pickup: T(10, 15), pickupWhere: "Piazza Barberini, Roma (hotel)", status: "out_for_pickup", channel: 3,
     deliveryRider: P.Davide, pickupRider: P.Elena, updated: T(9, 58), source: "dashboard" });
 
   // --- next two weeks -------------------------------------------------------------
