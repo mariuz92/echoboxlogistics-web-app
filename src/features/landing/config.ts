@@ -8,7 +8,7 @@
  *  - `contactEndpoint`: the `contact` function (https://<api-host>/functions/v1/contact). While it
  *    is empty the contact section shows the support e-mail address instead of the form.
  *  - `plansEndpoint`: the `public-plans` function, which returns the plans and prices set in the
- *    Superadmin console. When empty it is derived from `contactEndpoint` (same host, /public-plans).
+ *    Superadmin console. Set to the production API. When empty it is derived from `contactEndpoint` (same host, /public-plans).
  *    If it is missing or unreachable the page shows the built-in prices (src/features/billing/pricing.ts).
  *
  * The page is complete either way. Without rebuilding, a host can also set them before the page
@@ -28,7 +28,7 @@ declare global {
 
 const DEFAULTS: LandingConfig = {
   contactEndpoint: "",
-  plansEndpoint: "",
+  plansEndpoint: "https://api.echoboxlogistics.com/functions/v1/public-plans",
 };
 
 export function getLandingConfig(): LandingConfig {

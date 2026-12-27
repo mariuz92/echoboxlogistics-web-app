@@ -168,7 +168,7 @@ The name shown is the plan's name. The short text under it is translated for Sta
 the plan's description (one language), so leave it empty or write it in the language you prefer.
 
 **Switching it on:** apply `20261128000000_public_plans.sql`, deploy the function (DEPLOYMENT.md 6b) and make sure the landing page
-knows your API address: it uses `contactEndpoint` (the `contact` function) and takes the plans from the same host
+knows your API address. `plansEndpoint` in `src/features/landing/config.ts` is set to the production API; when it is empty the page uses `contactEndpoint` (the `contact` function) and takes the plans from the same host
 (`.../functions/v1/public-plans`); set `plansEndpoint` in `src/features/landing/config.ts` or
 `window.__ECHOBOX_LANDING__` in `landing/index.html` to use another address. The landing domain must be in `ALLOWED_ORIGINS`.
 
