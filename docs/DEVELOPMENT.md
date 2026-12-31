@@ -167,6 +167,13 @@ imagery" and references to other products should be avoided. So:
 - Paste the lines of `alt-text.md` into the Play Console (alt text, 140 characters at most). Keep the headlines and the
   listing text in line with what the store version of the app can do.
 
+### Test logins for the mobile app
+
+`scripts/review-accounts.sql` creates (or resets) a demo company with an admin, a rider and sample orders, for Google
+Play's review and your own testing. The addresses need no mailbox. Run it on the server as described at the top of the
+file, again before each review so the orders start from today. Then enter both logins in the Play Console under
+App content, "Sign-in details".
+
 ## Dependency audit
 
 `npm run audit:prod` (runtime dependencies) reports **0 vulnerabilities**. A plain `npm audit` currently also
