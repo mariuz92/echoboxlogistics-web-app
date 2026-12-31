@@ -140,6 +140,40 @@ The script starts Vite and answers the app's Supabase calls from `scripts/screen
 browser, so no database is needed and no real data can end up in a picture. The clock is frozen at 10:25 Rome time
 of the current day (`DEMO_NOW=2026-05-14T08:25:00Z` to pick another moment). WebP copies need ImageMagick (`convert`).
 
+### Google Play pictures
+
+`node scripts/screenshots/play-store.mjs` makes the store graphics from the same demo data (Italian and English): phone
+pictures (1080 x 1920), the 1024 x 500 feature graphic and an `alt-text.md` per language, into `dist-play/` (ignored by git;
+the committed copy is in `store/google-play/`).
+
+Google Play only accepts pictures of what the Android app really does. Its rules (Play Console Help: "Add preview assets",
+"Metadata policy", "Deceptive behavior", "Best practices for your store listing") say screenshots must "reflect your app's
+actual experience", that false or misleading screenshots are not allowed, that real phone numbers, addresses or personal data
+of people who did not consent must not be shown, that tablet screenshots should not carry extra text, and that "device
+imagery" and references to other products should be avoided. So:
+
+- The captures are the web app in a phone-size window with invented demo data (phone numbers `+39 000 000 00NN`,
+  `.example` e-mail addresses, landmark addresses only). By default only what the mobile app also has is used: rider
+  deliveries, orders and the occupied-channel warning. Browser pages for guides (tracking, booking) and web-only admin
+  screens are never used.
+- **Before publishing, replace the captures with real screenshots of the mobile app**: put them in a folder, named like the
+  pictures (`rider.png`, `ordersPhone.png`, `channels.png`, `myShifts.png`), optionally one folder per language (`it/`,
+  `en/`), and run `MOBILE_DIR=path/to/folder node scripts/screenshots/play-store.mjs`. Take them with a clean status bar
+  (full battery and signal, no carrier name, no notifications; Android's demo mode does that). If the mobile app has fewer
+  than 4 screens worth showing, upload fewer (Play needs 2; 4 or more helps being recommended).
+- Other phone pictures are opt-in with `PLAY_PHONE=rider,ordersPhone,myShifts` once the mobile app has them. Tablet
+  pictures are off by default (they are optional and say the app supports tablets); `PLAY_TABLET=orders,week` makes plain
+  16:9 app screens with no text, only if the Android app really looks like that on a tablet.
+- Paste the lines of `alt-text.md` into the Play Console (alt text, 140 characters at most). Keep the headlines and the
+  listing text in line with what the store version of the app can do.
+
+### Test logins for the mobile app
+
+`scripts/review-accounts.sql` creates (or resets) a demo company with an admin, a rider and sample orders, for Google
+Play's review and your own testing. The addresses need no mailbox. Run it on the server as described at the top of the
+file, again before each review so the orders start from today. Then enter both logins in the Play Console under
+App content, "Sign-in details".
+
 ## Dependency audit
 
 `npm run audit:prod` (runtime dependencies) reports **0 vulnerabilities**. A plain `npm audit` currently also

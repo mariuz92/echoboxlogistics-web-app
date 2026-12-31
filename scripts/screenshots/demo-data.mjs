@@ -6,6 +6,8 @@
 // way the SQL does it (rider_activity, get_channel_board, get_dashboard_stats).
 // Everything here is invented: names, phone numbers and e-mail addresses are fake.
 
+import { createHash } from "node:crypto";
+
 export const TZ = "Europe/Rome";
 
 // --- tiny deterministic PRNG ---------------------------------------------------
@@ -135,12 +137,12 @@ function buildDemoData(now) {
 
   const people = [
     // [n, full name, email, phone, roles]
-    [1, "Giulia Ferri", "giulia.ferri@auroratours-roma.it", "+39 347 218 4410", ["admin"]],
-    [2, "Luca Bianchi", "luca.bianchi@auroratours-roma.it", "+39 333 905 1287", ["rider"]],
-    [3, "Marco De Santis", "marco.desantis@auroratours-roma.it", "+39 349 612 0733", ["rider"]],
-    [4, "Sara Conti", "sara.conti@auroratours-roma.it", "+39 320 447 9152", ["rider"]],
-    [5, "Davide Rinaldi", "davide.rinaldi@auroratours-roma.it", "+39 338 760 2246", ["rider"]],
-    [6, "Elena Marchetti", "elena.marchetti@auroratours-roma.it", "+39 345 118 6630", ["admin", "rider"]],
+    [1, "Giulia Ferri", "giulia.ferri@auroratours.example", "+39 000 000 0001", ["admin"]],
+    [2, "Luca Bianchi", "luca.bianchi@auroratours.example", "+39 000 000 0002", ["rider"]],
+    [3, "Marco De Santis", "marco.desantis@auroratours.example", "+39 000 000 0003", ["rider"]],
+    [4, "Sara Conti", "sara.conti@auroratours.example", "+39 000 000 0004", ["rider"]],
+    [5, "Davide Rinaldi", "davide.rinaldi@auroratours.example", "+39 000 000 0005", ["rider"]],
+    [6, "Elena Marchetti", "elena.marchetti@auroratours.example", "+39 000 000 0006", ["admin", "rider"]],
   ];
   const profiles = people.map(([n, full_name, email, phone, roles]) => ({
     id: id("profile", n),
@@ -159,26 +161,26 @@ function buildDemoData(now) {
   const riders = [P.Luca, P.Marco, P.Sara, P.Davide];
 
   const guideNames = [
-    ["Francesca Romano", "+39 333 120 4587"],
-    ["Alessandro Greco", "+39 347 662 0918"],
-    ["Chiara Lombardi", "+39 328 415 7720"],
-    ["Matteo Colombo", "+39 339 078 3341"],
-    ["Valentina Esposito", "+39 340 927 1165"],
-    ["Paolo Ricci", "+39 335 284 6609"],
-    ["Martina Galli", "+39 346 551 2093"],
-    ["Stefano Moretti", "+39 331 740 8852"],
-    ["Laura Barbieri", "+39 329 368 1470"],
-    ["Andrea Fontana", "+39 348 913 5528"],
-    ["Federica Caruso", "+39 334 205 7716"],
-    ["Simone Gallo", "+39 342 677 3049"],
-    ["Ilaria Testa", "+39 327 481 9935"],
-    ["Giorgio Villa", "+39 336 159 2284"],
-    ["Beatrice Serra", "+39 351 803 4467"],
-    ["Nicola Pellegrini", "+39 344 726 0158"],
-    ["Anna Cattaneo", "+39 380 344 6912"],
-    ["Emma Schneider", "+49 151 2384 7720"],
-    ["Claire Dubois", "+33 6 12 48 93 57"],
-    ["James Whitfield", "+44 7700 914 562"],
+    ["Francesca Romano", "+39 000 000 0007"],
+    ["Alessandro Greco", "+39 000 000 0008"],
+    ["Chiara Lombardi", "+39 000 000 0009"],
+    ["Matteo Colombo", "+39 000 000 0010"],
+    ["Valentina Esposito", "+39 000 000 0011"],
+    ["Paolo Ricci", "+39 000 000 0012"],
+    ["Martina Galli", "+39 000 000 0013"],
+    ["Stefano Moretti", "+39 000 000 0014"],
+    ["Laura Barbieri", "+39 000 000 0015"],
+    ["Andrea Fontana", "+39 000 000 0016"],
+    ["Federica Caruso", "+39 000 000 0017"],
+    ["Simone Gallo", "+39 000 000 0018"],
+    ["Ilaria Testa", "+39 000 000 0019"],
+    ["Giorgio Villa", "+39 000 000 0020"],
+    ["Beatrice Serra", "+39 000 000 0021"],
+    ["Nicola Pellegrini", "+39 000 000 0022"],
+    ["Anna Cattaneo", "+39 000 000 0023"],
+    ["Emma Schneider", "+49 000 000 0024"],
+    ["Claire Dubois", "+33 000 000 0025"],
+    ["James Whitfield", "+44 000 000 0026"],
   ];
   const guides = guideNames.map(([full_name, phone], i) => {
     const local = full_name.toLowerCase().replace(/[^a-z ]/g, "").replace(" ", ".");
@@ -214,8 +216,8 @@ function buildDemoData(now) {
     "Piazza di S. Giovanni in Laterano, 4, Roma",
     "Scavi di Ostia Antica, Viale dei Romagnoli 717, Roma",
     "Terminal Crociere, Porto di Civitavecchia",
-    "Via Nazionale, 7, Roma (hotel)",
-    "Via Veneto, 125, Roma (hotel)",
+    "Piazza Barberini, Roma (hotel)",
+    "Piazza della Repubblica, Roma (hotel)",
   ];
   const notesPool = [
     "Consegnare al capogruppo all'ingresso",
@@ -363,7 +365,7 @@ function buildDemoData(now) {
     radios: 19,
     where: "Via del Circo Massimo, Roma",
     pickup: dayAt(-1, 18, 30),
-    pickupWhere: "Via Veneto, 125, Roma (hotel)",
+    pickupWhere: "Piazza della Repubblica, Roma (hotel)",
     status: "awaiting_pickup",
     channel: 25,
     deliveryRider: P.Sara,
@@ -401,13 +403,13 @@ function buildDemoData(now) {
   add({ delivery: T(15, 0), guide: G("Simone"), radios: 12, where: "Piazza di Santa Maria in Trastevere, Roma",
     pickup: T(18, 30), status: "received", channel: 21, source: "public_form", notes: null });
   add({ delivery: T(16, 30), guide: G("Martina"), radios: 30, where: "Stazione Termini, Piazza dei Cinquecento, Roma",
-    pickup: dayAt(1, 10, 0), pickupWhere: "Via Nazionale, 7, Roma (hotel)", status: "delivery_assigned", channel: 22,
+    pickup: dayAt(1, 10, 0), pickupWhere: "Piazza Barberini, Roma (hotel)", status: "delivery_assigned", channel: 22,
     deliveryRider: P.Luca, notes: "Lasciare le radio alla reception dell'hotel", source: "dashboard" });
   add({ delivery: T(11, 0), guide: G("Stefano"), radios: 16, where: "Piazza di Spagna, Roma",
     pickup: T(14, 0), status: "cancelled", channel: null, notes: "Tour annullato per sciopero dei trasporti", source: "dashboard" });
   // yesterday's tour, radios being collected right now
   add({ delivery: dayAt(-1, 15, 0), guide: G("Andrea"), radios: 26, where: "Piazza di S. Giovanni in Laterano, 4, Roma",
-    pickup: T(10, 15), pickupWhere: "Via Nazionale, 7, Roma (hotel)", status: "out_for_pickup", channel: 3,
+    pickup: T(10, 15), pickupWhere: "Piazza Barberini, Roma (hotel)", status: "out_for_pickup", channel: 3,
     deliveryRider: P.Davide, pickupRider: P.Elena, updated: T(9, 58), source: "dashboard" });
 
   // --- next two weeks -------------------------------------------------------------
@@ -450,6 +452,7 @@ function buildDemoData(now) {
   for (const o of orders) {
     o.delivery_rider = o.delivery_rider_id ? { id: o.delivery_rider_id, full_name: byId[o.delivery_rider_id].full_name } : null;
     o.pickup_rider = o.pickup_rider_id ? { id: o.pickup_rider_id, full_name: byId[o.pickup_rider_id].full_name } : null;
+    o.tracking_token = createHash("md5").update(o.id).digest("hex");
   }
 
   // Audit trail (shown in the order drawer), as written by private.orders_audit().
@@ -504,7 +507,98 @@ function buildDemoData(now) {
     if (reached >= 6) step(6, pAt + 5 * 60e3, o.pickup_rider_id);
   }
 
-  return { now, tenant, profiles, guides, orders, order_events, invitations: [] };
+  // --- rider shifts: this week's plan, availability and needs ---------------------
+  const uid = (kind, n) => `${kind}000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const monday = -(ISO_DOW[today.weekday] - 1);
+  const at = (day, h) => dayAt(monday + day, Math.floor(h), Math.round((h % 1) * 60));
+  // [day (0 = Monday), rider, from, to]
+  const plan = [
+    [0, P.Luca, 8, 14], [0, P.Marco, 8, 14], [0, P.Sara, 13, 19], [0, P.Davide, 14, 20],
+    [1, P.Luca, 8, 14], [1, P.Sara, 8, 14], [1, P.Davide, 13, 19], [1, P.Marco, 14, 20],
+    [2, P.Marco, 8, 14], [2, P.Sara, 8, 14], [2, P.Davide, 13, 19], [2, P.Luca, 14, 20],
+    [3, P.Luca, 8, 14], [3, P.Marco, 8, 14], [3, P.Davide, 13, 19],
+    [4, P.Sara, 8, 14], [4, P.Luca, 13, 19], [4, P.Marco, 14, 20], [4, P.Davide, 14, 20],
+    [5, P.Luca, 7, 13], [5, P.Marco, 8, 14], [5, P.Sara, 8, 14], [5, P.Davide, 12, 18], [5, P.Elena, 13, 19],
+    [6, P.Sara, 9, 15],
+  ];
+  const published = iso(dayAt(-1, 17, 30));
+  const rider_shifts = plan.map(([day, p, from, to], i) => {
+    // one shift was shortened after it was planned
+    const adjusted = i === 6;
+    return {
+      id: uid("f1", i + 1),
+      tenant_id: TENANT_ID,
+      rider_id: p.id,
+      start_at: iso(at(day, from)),
+      end_at: iso(at(day, adjusted ? to - 1 : to)),
+      planned_start_at: iso(at(day, from)),
+      planned_end_at: iso(at(day, to)),
+      note: "",
+      published_at: published,
+      created_by: P.Giulia.id,
+      updated_by: adjusted ? P.Giulia.id : null,
+      created_at: iso(dayAt(-2, 16, 0)),
+      updated_at: iso(dayAt(-1, 17, 30)),
+    };
+  });
+  // availability: the shift's hours (a little wider), plus a few offers nobody has used yet
+  const offers = [[3, P.Sara, 13, 20], [4, P.Marco, 8, 15], [6, P.Davide, 9, 15]];
+  const rider_availability = [...plan.map(([d, p, from, to]) => [d, p, from - 1, to + 1]), ...offers].map(([day, p, from, to], i) => ({
+    id: uid("f2", i + 1),
+    tenant_id: TENANT_ID,
+    rider_id: p.id,
+    start_at: iso(at(day, from)),
+    end_at: iso(at(day, to)),
+    created_at: iso(dayAt(-5, 12, 0)),
+    updated_at: iso(dayAt(-5, 12, 0)),
+  }));
+  const shift_needs = [];
+  for (let day = 0; day < 7; day++) {
+    const windows = [[8, 14, day === 5 ? 3 : 2]];
+    if (day < 6) windows.push([14, 18, 2]);
+    for (const [from, to, n] of windows) {
+      shift_needs.push({
+        id: uid("f3", shift_needs.length + 1),
+        tenant_id: TENANT_ID,
+        start_at: iso(at(day, from)),
+        end_at: iso(at(day, to)),
+        riders_needed: n,
+        created_at: iso(dayAt(-6, 10, 0)),
+        updated_at: iso(dayAt(-6, 10, 0)),
+      });
+    }
+  }
+
+  // --- the page a guide opens from the tracking link ------------------------------
+  const TRACKING_TOKEN = "a1b2c3d4e5f60718293a4b5c6d7e8f90";
+  const tracking = {
+    [TRACKING_TOKEN]: {
+      company: tenant.name,
+      slug: tenant.slug,
+      timezone: TZ,
+      status: "out_for_delivery",
+      guide_name: "Chiara Lombardi",
+      radios_count: 25,
+      radio_channel: 18,
+      delivery_at: iso(dayAt(0, 11, 30)),
+      delivery_address: "Piazza Navona, Roma",
+      delivered_at: null,
+      pickup_at: iso(dayAt(0, 17, 0)),
+      pickup_address: "Piazza Navona, Roma",
+      picked_up_at: null,
+      rider: { name: "Luca", phone: P.Luca.phone, leg: "delivery" },
+      events: [
+        { status: "received", at: iso(dayAt(-3, 15, 10)) },
+        { status: "delivery_assigned", at: iso(dayAt(0, 8, 40)) },
+        { status: "out_for_delivery", at: iso(dayAt(0, 10, 12)) },
+      ],
+    },
+  };
+
+  return {
+    now, tenant, profiles, guides, orders, order_events, invitations: [],
+    rider_shifts, rider_availability, rider_shift_events: [], shift_needs, tracking, trackingToken: TRACKING_TOKEN,
+  };
 }
 
 // --- derived data (mirrors the SQL) --------------------------------------------
